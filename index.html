@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estoque — Hidráulica e Pneumática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f4f2; --panel:#fff; --ink:#1d2321; --muted:#68716d; --line:#dfe2df;
+    --accent:#d9661f; --accent-ink:#fff; --ok:#2f7d4f; --warn:#b7791f; --bad:#c0392b;
+    --hid:#2563a8; --pneu:#0f8a7e;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  #userBox{font-size:12px;color:#c9d1cd;display:flex;align-items:center;gap:8px}
+  #userBox button{padding:4px 10px;font-size:12px;background:#2e3734;color:#fff;border-color:#3d4844}
+  #login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+  .loginbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;max-width:380px;width:100%;text-align:center}
+  .loginbox h2{margin:0 0 8px;font-size:20px}
+  .loginbox p{color:var(--muted);margin:0 0 18px}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{background:#1f2624;color:#fff;padding:18px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
+  header .sub{color:#aeb7b3;font-size:12px}
+  header .grow{flex:1}
+  #status{font-size:12px;color:#aeb7b3}
+  main{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi .l{color:var(--muted);font-size:12px}
+  .kpi .v{font-size:22px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+  .kpi.alert .v{color:var(--bad)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  #busca{flex:1;min-width:220px}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+  button:hover{background:#f0f1ef}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+  button.primary:hover{filter:brightness(.95)}
+  button.danger{color:var(--bad)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{border-radius:999px;padding:5px 12px;font-size:13px}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto}
+  table{width:100%;border-collapse:collapse;min-width:900px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;color:var(--muted);font-weight:500;background:#fafbfa;position:sticky;top:0;cursor:pointer;user-select:none;white-space:nowrap}
+  th.nosort{cursor:default}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafbfa}
+  .mono{font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .desc{max-width:380px}
+  .desc .t{font-weight:500}
+  .desc .s{color:var(--muted);font-size:12px;margin-top:2px}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#eef0ee;color:#3c4441;white-space:nowrap}
+  .tag.hid{background:#e6eef8;color:var(--hid)}
+  .tag.pneu{background:#e2f3f1;color:var(--pneu)}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty button{padding:2px 9px;line-height:1.4}
+  .qty .n{min-width:44px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .low .n{color:var(--bad)}
+  .badge-low{font-size:11px;color:var(--bad);font-weight:500}
+  .actions{white-space:nowrap}
+  .actions button{padding:5px 9px;font-size:12px}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  /* modal */
+  .backdrop{position:fixed;inset:0;background:rgba(20,25,23,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10}
+  .backdrop.open{display:flex}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:640px;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+  .modal h2{margin:0 0 14px;font-size:17px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid .full{grid-column:1/-1}
+  label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  label input,label select,label textarea{color:var(--ink);font-size:14px}
+  .mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2624;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+  #toast.show{opacity:1}
+  .scanbtn{font-weight:500}
+  .fotobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fbf4ee;border:1px dashed #e7b48f;border-radius:8px;padding:10px 12px}
+  .fotobtn{display:inline-block;flex-direction:row;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--ink);font-size:13px;font-weight:500}
+  .fotobtn.busy{opacity:.6;pointer-events:none}
+  .scanopts{display:grid;gap:10px}
+  .scanopt{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:14px;gap:4px;color:var(--muted);font-size:13px}
+  .scanopt b{color:var(--ink);font-size:15px;font-weight:600}
+  .scanopt:hover{border-color:var(--accent);background:#fffaf6}
+  .achado{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:6px}
+  .achado + .achado{margin-top:8px}
+  .mov{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .mov input{width:90px}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #ccc;border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .abas{background:#1f2624;display:flex;gap:2px;padding:0 20px;overflow-x:auto;border-top:1px solid #2e3734}
+  .abas a{color:#c9d1cd;text-decoration:none;padding:11px 14px;font-size:14px;font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+  .abas a:hover{color:#fff}
+  .abas a.on{color:#fff;border-bottom-color:var(--accent)}
+  .abas .cnt{display:inline-block;background:#36403c;color:#dfe5e2;border-radius:999px;padding:0 7px;font-size:11px;margin-left:4px}
+  .tag.mec{background:#f1ece4;color:#7a5a2b}
+  .tag.disp{background:#efe8f6;color:#6a3f99}
+  .area{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:3px}
+  optgroup{font-style:normal;font-weight:600}
+  .abas a.abaped{margin-left:auto}
+  .st{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;font-weight:500;white-space:nowrap;border:none}
+  select.st{cursor:pointer;padding-right:6px}
+  .st-Requisitado{background:#eef0ee;color:#3c4441}
+  .st-Aprovado{background:#e6eef8;color:#2563a8}
+  .st-Pedido-emitido{background:#fff3e0;color:#a85b12}
+  .st-Em-transito{background:#efe8f6;color:#6a3f99}
+  .st-Recebido{background:#e4f3ea;color:#2f7d4f}
+  .st-Cancelado{background:#f6e3e1;color:#a2332a;text-decoration:line-through}
+  .atras{color:var(--bad);font-weight:600}
+  .badge-ped{font-size:11px;color:#a85b12;font-weight:500}
+  .hist{font-size:12px;color:var(--muted);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+  .hist:empty{display:none}
+  .hist span{display:inline-block;margin-right:12px}
+  @media (max-width:640px){.grid{grid-template-columns:1fr} main{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Controle de Estoque</h1>
+    <div class="sub" id="subtitulo"></div>
+  </div>
+  <div class="grow"></div>
+  <div id="status">Conectando…</div>
+  <div id="userBox" hidden><span id="userEmail"></span> <button type="button" id="btnSair">Sair</button></div>
+</header>
+<nav class="abas" id="abas">
+  <a href="#geral" data-aba="geral">Visão geral <span class="cnt" id="cGeral">0</span></a>
+  <a href="#hidraulica-pneumatica" data-aba="hp">Hidráulica e Pneumática <span class="cnt" id="cHp">0</span></a>
+  <a href="#mecanicos" data-aba="mec">Componentes Mecânicos <span class="cnt" id="cMec">0</span></a>
+  <a href="#dispositivo" data-aba="disp">Componentes do Dispositivo <span class="cnt" id="cDisp">0</span></a>
+  <a href="#pedidos" data-aba="pedidos" class="abaped">Pedidos <span class="cnt" id="cPed">0</span></a>
+</nav>
+
+<main>
+<div id="secEstoque">
+  <section class="kpis">
+    <div class="kpi"><div class="l">Itens cadastrados</div><div class="v" id="kItens">0</div></div>
+    <div class="kpi"><div class="l">Unidades em estoque</div><div class="v" id="kUnid">0</div></div>
+    <div class="kpi alert"><div class="l">Abaixo do mínimo</div><div class="v" id="kBaixo">0</div></div>
+    <div class="kpi"><div class="l">Categorias com itens</div><div class="v" id="kCat">0</div></div>
+  </section>
+
+  <div class="toolbar">
+    <input id="busca" type="search" placeholder="Buscar por descrição, ID de compra, código, local, fornecedor…">
+    <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:13px">
+      <input type="checkbox" id="soBaixo"> Só abaixo do mínimo
+    </label>
+    <button id="btnCsv" title="Copia a tabela filtrada em CSV (cole no Excel)">Copiar CSV</button>
+    <button id="btnImport">Importar CSV</button>
+    <button id="btnScan" class="scanbtn">📷 Escanear</button>
+    <button class="primary" id="btnNovo">+ Novo item</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-k="idCompra">ID de compra</th>
+          <th data-k="categoria">Categoria</th>
+          <th data-k="descricao">Descrição</th>
+          <th data-k="medida">Medida / Rosca</th>
+          <th data-k="quantidade">Quantidade</th>
+          <th data-k="minimo">Mín.</th>
+          <th data-k="local">Local</th>
+          <th class="nosort"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>Nenhum item encontrado. Clique em <b>+ Novo item</b> para cadastrar.</div>
+  </div>
+</div>
+
+<div id="secPedidos" hidden>
+  <section class="kpis">
+    <div class="kpi"><div class="l">Pedidos em aberto</div><div class="v" id="kpAbertos">0</div></div>
+    <div class="kpi alert"><div class="l">Atrasados</div><div class="v" id="kpAtras">0</div></div>
+    <div class="kpi"><div class="l">Aguardando aprovação</div><div class="v" id="kpReq">0</div></div>
+    <div class="kpi"><div class="l">Recebidos nos últimos 30 dias</div><div class="v" id="kpRec">0</div></div>
+  </section>
+  <div class="toolbar">
+    <input id="pBusca" type="search" placeholder="Buscar por nº, item, ID de compra, solicitante, fornecedor, pedido de compra…">
+    <select id="pArea" aria-label="Área">
+      <option value="">Todas as áreas</option>
+      <option value="hp">Hidráulica e Pneumática</option>
+      <option value="mec">Componentes Mecânicos</option>
+      <option value="disp">Componentes do Dispositivo</option>
+    </select>
+    <button id="pCsv" title="Copia os pedidos filtrados em CSV (cole no Excel)">Copiar CSV</button>
+    <button class="primary" id="pNovo">+ Novo pedido</button>
+  </div>
+  <div class="chips" id="pChips"></div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="nosort">Nº / Data</th>
+          <th class="nosort">Item</th>
+          <th class="nosort">Qtd.</th>
+          <th class="nosort">Solicitante</th>
+          <th class="nosort">Fornecedor / PC</th>
+          <th class="nosort">Previsão</th>
+          <th class="nosort">Status</th>
+          <th class="nosort"></th>
+        </tr>
+      </thead>
+      <tbody id="pTbody"></tbody>
+    </table>
+    <div class="empty" id="pEmpty" hidden>Nenhum pedido encontrado. Clique em <b>+ Novo pedido</b> ou no botão <b>Pedir</b> de um item do estoque.</div>
+  </div>
+</div>
+</main>
+
+<!-- Modal item -->
+<div class="backdrop" id="mItem">
+  <form class="modal" id="fItem">
+    <h2 id="mTitulo">Novo item</h2>
+    <div class="grid">
+      <div class="full fotobar" id="fotoBar" hidden>
+        <label class="fotobtn">📷 Preencher pela foto da etiqueta / nota
+          <input type="file" accept="image/*" capture="environment" id="fotoEtiqueta" hidden>
+        </label>
+        <span class="note" id="fotoMsg" style="margin:0">A foto é lida pelo Claude; confira os campos antes de salvar.</span>
+      </div>
+      <label>ID de compra *<input name="idCompra" required placeholder="ex.: PC-2026-0153"></label>
+      <label>Categoria *<select name="categoria" required></select></label>
+      <label class="full">Código do fabricante / nº do desenho / código de barras<input name="codigo" placeholder="ex.: 7891234567890, ref. do fabricante ou DES-0412 rev.B"></label>
+      <label class="full">Descrição *<input name="descricao" required placeholder="ex.: Conexão reta macho 1/2&quot; NPT x tubo 12 mm"></label>
+      <label>Medida / Rosca<input name="medida" placeholder="ex.: 1/2&quot; BSP, M8x30, 12 mm, Ø25 mm"></label>
+      <label>Material<input name="material" placeholder="ex.: Latão, Inox 304, Aço zincado"></label>
+      <label>Quantidade *<input name="quantidade" type="number" step="any" min="0" required value="0"></label>
+      <label>Unidade<select name="unidade">
+        <option>un</option><option>m</option><option>kg</option><option>cx</option><option>pç</option><option>bisnaga</option><option>balde</option><option>rolo</option><option>L</option>
+      </select></label>
+      <label>Estoque mínimo<input name="minimo" type="number" step="any" min="0" value="0"></label>
+      <label><span id="lblPressao">Pressão de trabalho</span><input name="pressao" placeholder="ex.: 250 bar, 10 bar"></label>
+      <label>Local de armazenagem<input name="local" placeholder="ex.: Prateleira B3"></label>
+      <label>Dispositivo / equipamento<input name="dispositivo" placeholder="ex.: Dispositivo de solda DS-04"></label>
+      <label>Fornecedor<input name="fornecedor"></label>
+      <label class="full">Observações<textarea name="obs" rows="2"></textarea></label>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="danger" id="btnExcluir" hidden>Excluir</button>
+      <div style="flex:1"></div>
+      <button type="button" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal import -->
+<div class="backdrop" id="mImport">
+  <form class="modal" id="fImport">
+    <h2>Importar CSV</h2>
+    <p class="note" style="margin-top:0">Cole linhas ou escolha um arquivo .csv. Primeira linha com cabeçalho. Colunas reconhecidas:
+      <span class="mono">idCompra; codigo; categoria; descricao; medida; material; quantidade; unidade; minimo; pressao; local; fornecedor; obs</span>
+      (separador ; ou ,). Linhas com mesmo ID de compra e mesma descrição de um item existente atualizam esse item.</p>
+    <input type="file" id="arqCsv" accept=".csv,text/csv" style="margin-bottom:8px">
+    <textarea id="txtCsv" rows="8" style="width:100%" placeholder="idCompra;categoria;descricao;quantidade;unidade&#10;PC-001;Válvulas;Válvula esfera 1/2&quot; latão;12;un"></textarea>
+    <div class="mfoot">
+      <button type="button" data-close>Cancelar</button>
+      <button type="submit" class="primary">Importar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal scan -->
+<div class="backdrop" id="mScan">
+  <div class="modal" style="max-width:520px">
+    <h2>Escanear</h2>
+    <div id="scanOpcoes" class="scanopts">
+      <label class="scanopt">
+        <b>Ler código de barras / QR</b>
+        <span>Tire foto do código na peça, caixa ou etiqueta para achar o item e dar entrada ou saída.</span>
+        <input type="file" accept="image/*" capture="environment" id="fotoCodigo" hidden>
+      </label>
+      <label class="scanopt" id="optEtiqueta">
+        <b>Cadastrar pela foto da etiqueta / nota</b>
+        <span>O Claude lê descrição, medida, material, código e quantidade e preenche um novo cadastro.</span>
+        <input type="file" accept="image/*" capture="environment" id="fotoNovo" hidden>
+      </label>
+    </div>
+    <div id="scanRes" hidden></div>
+    <div class="mfoot"><button type="button" data-close>Fechar</button></div>
+  </div>
+</div>
+
+<!-- Modal pedido -->
+<div class="backdrop" id="mPed">
+  <form class="modal" id="fPed">
+    <h2 id="pTitulo">Novo pedido</h2>
+    <div class="grid">
+      <label>Nº da requisição<input name="numero" placeholder="gerado automaticamente"></label>
+      <label>Data do pedido<input name="dataPedido" type="date"></label>
+      <label class="full">Item do estoque (opcional)
+        <input name="itemRef" list="dlItens" placeholder="Digite para buscar por ID de compra ou descrição">
+        <datalist id="dlItens"></datalist>
+      </label>
+      <label class="full">Descrição do item *<input name="descricao" required placeholder="ex.: Válvula reguladora de pressão 1/4 BSP"></label>
+      <label>ID de compra<input name="idCompra"></label>
+      <label>Área<select name="area">
+        <option value="hp">Hidráulica e Pneumática</option>
+        <option value="mec">Componentes Mecânicos</option>
+        <option value="disp">Componentes do Dispositivo</option>
+      </select></label>
+      <label>Quantidade *<input name="quantidade" type="number" step="any" min="0" required value="1"></label>
+      <label>Unidade<select name="unidade">
+        <option>un</option><option>m</option><option>kg</option><option>cx</option><option>pç</option><option>bisnaga</option><option>balde</option><option>rolo</option><option>L</option>
+      </select></label>
+      <label>Solicitante<input name="solicitante" placeholder="Quem pediu"></label>
+      <label>Dispositivo / destino<input name="dispositivo" placeholder="Onde será usado"></label>
+      <label>Fornecedor<input name="fornecedor"></label>
+      <label>Nº do pedido de compra (PC)<input name="numeroPC" placeholder="ex.: 4500123456"></label>
+      <label>Previsão de entrega<input name="previsao" type="date"></label>
+      <label>Status<select name="status"></select></label>
+      <label class="full">Observações<textarea name="obs" rows="2"></textarea></label>
+    </div>
+    <div class="hist" id="pHist"></div>
+    <div class="mfoot">
+      <button type="button" class="danger" id="pExcluir" hidden>Excluir</button>
+      <div style="flex:1"></div>
+      <button type="button" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal recebimento -->
+<div class="backdrop" id="mRec">
+  <div class="modal" style="max-width:460px">
+    <h2>Pedido recebido</h2>
+    <p id="recTxt" style="margin-top:0"></p>
+    <div id="recComItem">
+      <label style="max-width:200px">Quantidade recebida<input type="number" step="any" min="0" id="recQtd"></label>
+      <p class="note" id="recSaldo"></p>
+    </div>
+    <div class="mfoot" style="flex-wrap:wrap">
+      <button type="button" data-close>Cancelar</button>
+      <button type="button" id="recSo">Só marcar como recebido</button>
+      <button type="button" class="primary" id="recOk">Dar entrada no estoque</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirm -->
+<div class="backdrop" id="mConf">
+  <div class="modal" style="max-width:420px">
+    <h2 id="confTxt">Excluir item?</h2>
+    <p class="note" id="confSub"></p>
+    <div class="mfoot">
+      <button type="button" data-close>Cancelar</button>
+      <button type="button" class="primary" id="confOk" style="background:var(--bad);border-color:var(--bad)">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div id="login" hidden>
+  <div class="loginbox">
+    <h2>Controle de Estoque</h2>
+    <p id="loginMsg">Entre com sua conta Google para acessar o estoque.</p>
+    <button type="button" class="primary" id="btnLogin">Entrar com Google</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// Configuração do Firebase do projeto estoque-dispositivo-8d68c (não é senha; o acesso é controlado pelas regras do Firestore)
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD1HEbdE0PQu7cg9f-FYWnmrBXjt3GEGAE",
+  authDomain: "estoque-dispositivo-8d68c.firebaseapp.com",
+  projectId: "estoque-dispositivo-8d68c",
+  storageBucket: "estoque-dispositivo-8d68c.firebasestorage.app",
+  messagingSenderId: "918453675920",
+  appId: "1:918453675920:web:3bb27ae43acbafe348b515"
+};
+</script>
+<script>
+const AREAS = {
+  hp: {
+    nome: "Hidráulica e Pneumática", hash: "hidraulica-pneumatica",
+    sub: "Conexões · válvulas · mangueiras · tubos · cilindros · vedações · FRL",
+    cats: ["Conexões hidráulicas","Conexões pneumáticas","Válvulas","Mangueiras","Tubos",
+           "Cilindros e atuadores","Vedações e o-rings","Filtros, reguladores e lubrificadores (FRL)","Outros (hidráulica/pneumática)"]
+  },
+  mec: {
+    nome: "Componentes Mecânicos", hash: "mecanicos",
+    sub: "Rolamentos · eixos · buchas · engrenagens · correias · acoplamentos · guias · molas · fixadores · graxas",
+    cats: ["Rolamentos e mancais","Eixos e buchas","Engrenagens, polias e coroas","Correias e correntes","Acoplamentos",
+           "Guias, patins e fusos lineares","Molas","Parafusos e fixadores","Pinos, chavetas e anéis elásticos",
+           "Graxas e lubrificantes","Outros (mecânicos)"]
+  },
+  disp: {
+    nome: "Componentes do Dispositivo", hash: "dispositivo",
+    sub: "Peças usinadas e sob desenho · grampos · pinos de centragem · batentes · sensores · motores · elétrica",
+    cats: ["Peças usinadas / sob desenho","Placas, bases e estruturas","Grampos e fixadores rápidos","Pinos de centragem e localizadores",
+           "Batentes, apoios e réguas","Sensores e chaves fim de curso","Motores e acionamentos",
+           "Componentes elétricos (cabos, conectores, bornes)","Outros (dispositivo)"]
+  }
+};
+const OUTROS = {hp:"Outros (hidráulica/pneumática)", mec:"Outros (mecânicos)", disp:"Outros (dispositivo)"};
+const ROTULO = {hp:"Hidr./Pneum.", mec:"Mecânico", disp:"Dispositivo"};
+const CATEGORIAS = [...AREAS.hp.cats, ...AREAS.mec.cats, ...AREAS.disp.cats];
+const COLS = ["idCompra","codigo","categoria","descricao","medida","material","quantidade","unidade","minimo","pressao","local","dispositivo","fornecedor","obs"];
+
+const areaDaCat = c => AREAS.mec.cats.includes(c) ? "mec" : AREAS.disp.cats.includes(c) ? "disp" : "hp";
+// itens antigos (antes das abas) ou categorias desconhecidas são encaixados aqui
+function normalizarItem(i){
+  let cat = i.categoria;
+  if (!CATEGORIAS.includes(cat)) {
+    const n = norm(cat || "");
+    cat = CATEGORIAS.find(c => norm(c) === n)
+       || OUTROS[i.area] || OUTROS.hp;
+  }
+  return {...i, categoria: cat, area: areaDaCat(cat)};
+}
+
+let itens = [];          // [{id, ...data}]
+let pedidos = [];        // [{id, ...data}]
+let pFiltro = "Abertos";
+let pEditId = null;
+let aba = "geral";       // geral | hp | mec
+let filtroCat = "Todas";
+let sortK = "categoria", sortDir = 1;
+let editId = null;
+let backend = null;      // {list$, set, del}
+let podeEscrever = true;
+const filas = {};        // fila de escrita por doc
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(n) ? n : 0; };
+const fmt = n => Number(n).toLocaleString("pt-BR", {maximumFractionDigits: 3});
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); }
+function status(msg){ $("#status").textContent = msg; }
+
+// ---------- Backend: banco compartilhado do artifact, com fallback local ----------
+function backendLocal(){
+  const KEY = "estoque-hp-v1";
+  let mem = {};
+  try { mem = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){}
+  let cb = null;
+  const emit = () => cb && cb(Object.entries(mem).map(([id,d]) => ({id, ...d})));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(e){} emit(); };
+  return {
+    nome: "local",
+    listen(f){ cb = f; emit(); },
+    async set(id, d){ mem[id] = d; save(); },
+    async del(id){ delete mem[id]; save(); },
+    novoId(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); },
+    ped: storeLocal("estoque-pedidos-v1")
+  };
+}
+function storeLocal(KEY){
+  let mem = {}, cb = null;
+  try { mem = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){}
+  const emit = () => cb && cb(Object.entries(mem).map(([id,d]) => ({id, ...d})));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(e){} emit(); };
+  return {
+    listen(f){ cb = f; emit(); },
+    async set(id, d){ mem[id] = d; save(); },
+    async del(id){ delete mem[id]; save(); },
+    novoId(){ return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  };
+}
+function backendDb(db){
+  const col = db.collection("itens");
+  const pcol = db.collection("pedidos");
+  return {
+    nome: "db",
+    listen(f, onErr){
+      const timer = setTimeout(() => status("Sem resposta do servidor ainda — os dados podem estar desatualizados"), 10000);
+      col.onSnapshot(snap => {
+        if (!snap.metadata.fromCache) { clearTimeout(timer); status("Sincronizado · " + new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})); }
+        f(snap.docs.map(d => ({id: d.id, ...d.data()})));
+      }, e => { clearTimeout(timer); onErr && onErr(e); });
+    },
+    set(id, d){ return enfileirar(id, () => col.doc(id).set(d)); },
+    del(id){ return enfileirar(id, () => col.doc(id).delete()); },
+    novoId(){ return col.doc().id; },
+    ped: {
+      listen(f, onErr){ pcol.onSnapshot(snap => f(snap.docs.map(d => ({id: d.id, ...d.data()}))), e => onErr && onErr(e)); },
+      set(id, d){ return enfileirar("p:"+id, () => pcol.doc(id).set(d)); },
+      del(id){ return enfileirar("p:"+id, () => pcol.doc(id).delete()); },
+      novoId(){ return pcol.doc().id; }
+    }
+  };
+}
+function enfileirar(id, fn){
+  const p = (filas[id] || Promise.resolve()).catch(()=>{}).then(fn);
+  filas[id] = p;
+  return p;
+}
+async function gravar(id, dados){
+  try { await backend.set(id, dados); return true; }
+  catch(e){
+    if (e && ((e.code === "invalid_argument" && backend.nome === "db") || e.code === "permission-denied")) { podeEscrever = false; aplicarPermissao(); toast("Você não tem permissão para editar este estoque."); }
+    else if (e && e.code === "quota_exceeded") toast("Limite de armazenamento atingido. Exclua itens antigos.");
+    else toast("Não foi possível salvar. Tente novamente.");
+    return false;
+  }
+}
+
+// ---------- Firebase (versão GitHub Pages) ----------
+const FB_VER = "10.12.2";
+async function backendFirebase(cfg){
+  const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  const [{initializeApp}, A, F] = await Promise.all([
+    import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")
+  ]);
+  const app = initializeApp(cfg);
+  const auth = A.getAuth(app);
+  const fdb = F.getFirestore(app);
+  const col = F.collection(fdb, "itens");
+  const pcol = F.collection(fdb, "pedidos");
+  let unsub = null, unsubP = null;
+
+  const be = {
+    nome: "firebase",
+    listen(){}, // a escuta começa após o login (abaixo)
+    set(id, d){ return enfileirar(id, () => F.setDoc(F.doc(col, id), d)); },
+    del(id){ return enfileirar(id, () => F.deleteDoc(F.doc(col, id))); },
+    novoId(){ return F.doc(col).id; },
+    ped: {
+      listen(){},
+      set(id, d){ return enfileirar("p:"+id, () => F.setDoc(F.doc(pcol, id), d)); },
+      del(id){ return enfileirar("p:"+id, () => F.deleteDoc(F.doc(pcol, id))); },
+      novoId(){ return F.doc(pcol).id; }
+    }
+  };
+
+  $("#btnLogin").onclick = async () => {
+    try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); }
+    catch(e){ if (e.code !== "auth/popup-closed-by-user") $("#loginMsg").textContent = "Não foi possível entrar (" + e.code + ")."; }
+  };
+  $("#btnSair").onclick = () => A.signOut(auth);
+
+  A.onAuthStateChanged(auth, async user => {
+    if (unsub) { unsub(); unsub = null; }
+    if (unsubP) { unsubP(); unsubP = null; }
+    itens = []; pedidos = []; render();
+    if (user) $("#pNovo").dataset.email = user.email;
+    if (!user) {
+      $("#login").hidden = false; $("#userBox").hidden = true;
+      status("Desconectado");
+      return;
+    }
+    $("#login").hidden = true; $("#userBox").hidden = false;
+    $("#userEmail").textContent = user.email;
+    status("Carregando…");
+    // quem pode editar: lista em config/acesso (só leitura para o app)
+    try {
+      const acc = await F.getDoc(F.doc(fdb, "config", "acesso"));
+      const ed = (acc.exists() && acc.data().editores) || [];
+      podeEscrever = ed.map(x => String(x).toLowerCase()).includes(user.email.toLowerCase());
+    } catch(e){ podeEscrever = false; }
+    aplicarPermissao();
+    const timer = setTimeout(() => status("Sem resposta do servidor ainda — os dados podem estar desatualizados"), 10000);
+    unsub = F.onSnapshot(col, {includeMetadataChanges: false}, snap => {
+      clearTimeout(timer);
+      status((snap.metadata.fromCache ? "Offline · " : "Sincronizado · ") + new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
+      itens = snap.docs.map(d => normalizarItem({id: d.id, ...d.data()}));
+      render();
+    }, e => {
+      clearTimeout(timer);
+      if (e.code === "permission-denied") {
+        A.signOut(auth);
+        $("#loginMsg").textContent = `O e-mail ${user.email} não tem acesso a este estoque. Peça ao administrador para liberar.`;
+      } else status("Erro de conexão: " + e.code);
+    });
+    unsubP = F.onSnapshot(pcol, snap => {
+      pedidos = snap.docs.map(d => ({id: d.id, ...d.data()}));
+      render();
+    }, e => { if (e.code !== "permission-denied") status("Erro ao carregar pedidos: " + e.code); });
+  });
+  return be;
+}
+
+async function iniciar(){
+  let db = null, user = null;
+  try {
+    if (window.claude && typeof window.claude.use === "function") {
+      [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user").catch(()=>null)]);
+    }
+  } catch(e){ db = null; }
+  if (db) {
+    backend = backendDb(db);
+    status("Carregando…");
+    if (user && typeof user.can === "function") {
+      try { const c = await user.can("data.write"); if (c === false) { podeEscrever = false; aplicarPermissao(); } } catch(e){}
+    }
+  } else if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) {
+    // Versão hospedada (GitHub Pages): Firebase com login Google
+    try { backend = await backendFirebase(window.FIREBASE_CONFIG); }
+    catch(e){ console.error(e); status("Erro ao conectar ao Firebase — confira o config.js"); return; }
+    return; // backendFirebase inicia a escuta depois do login
+  } else {
+    backend = backendLocal();
+    status("Modo local · dados salvos só neste navegador");
+  }
+  backend.listen(lista => { itens = lista.map(normalizarItem); render(); }, e => {
+    status(e && e.code === "revoked" ? "Acesso indisponível" : "Conexão perdida — recarregue a página mais tarde");
+  });
+  backend.ped.listen(lista => { pedidos = lista; render(); });
+}
+
+function aplicarPermissao(){
+  ["#btnNovo","#btnImport","#pNovo"].forEach(s => $(s).hidden = !podeEscrever);
+  atualizarFoto();
+  render();
+}
+
+// ---------- Render ----------
+function catClasse(c){ return c === "Conexões hidráulicas" ? "hid" : c === "Conexões pneumáticas" ? "pneu" : AREAS.mec.cats.includes(c) ? "mec" : AREAS.disp.cats.includes(c) ? "disp" : ""; }
+function abaixo(i){ return num(i.minimo) > 0 && num(i.quantidade) < num(i.minimo); }
+const daAba = () => aba === "geral" ? itens : itens.filter(i => i.area === aba);
+const catsDaAba = () => aba === "geral" ? CATEGORIAS : AREAS[aba].cats;
+
+function lerHash(){
+  const h = location.hash.slice(1);
+  const novo = h === "pedidos" ? "pedidos" : (Object.keys(AREAS).find(k => AREAS[k].hash === h) || "geral");
+  if (novo !== aba) { aba = novo; filtroCat = "Todas"; }
+  document.querySelectorAll("#abas a").forEach(a => a.classList.toggle("on", a.dataset.aba === aba));
+  $("#secEstoque").hidden = aba === "pedidos";
+  $("#secPedidos").hidden = aba !== "pedidos";
+  $("#subtitulo").textContent = aba === "pedidos" ? "Pedidos · acompanhamento do que foi requisitado"
+    : aba === "geral" ? "Visão geral · hidráulica, pneumática, mecânicos e componentes do dispositivo" : AREAS[aba].nome + " · " + AREAS[aba].sub;
+  document.title = "Estoque — " + (aba === "pedidos" ? "Pedidos" : aba === "geral" ? "Visão geral" : AREAS[aba].nome);
+  render();
+}
+window.addEventListener("hashchange", lerHash);
+
+function filtrados(){
+  const q = $("#busca").value.trim().toLowerCase();
+  const so = $("#soBaixo").checked;
+  return daAba().filter(i => {
+    if (filtroCat !== "Todas" && i.categoria !== filtroCat) return false;
+    if (so && !abaixo(i)) return false;
+    if (!q) return true;
+    return COLS.some(k => String(i[k] ?? "").toLowerCase().includes(q));
+  }).sort((a,b) => {
+    const va = a[sortK], vb = b[sortK];
+    if (sortK === "quantidade" || sortK === "minimo") return (num(va) - num(vb)) * sortDir;
+    const r = String(va ?? "").localeCompare(String(vb ?? ""), "pt-BR", {numeric:true});
+    return (r || String(a.descricao).localeCompare(String(b.descricao), "pt-BR")) * sortDir;
+  });
+}
+
+function render(){
+  $("#cPed").textContent = pedidos.filter(pAberto).length;
+  if (aba === "pedidos") { $("#cGeral").textContent = itens.length;
+    $("#cHp").textContent = itens.filter(i => i.area === "hp").length;
+    $("#cMec").textContent = itens.filter(i => i.area === "mec").length;
+    $("#cDisp").textContent = itens.filter(i => i.area === "disp").length;
+    return renderPedidos(); }
+  // chips
+  const base = daAba();
+  $("#cGeral").textContent = itens.length;
+  $("#cHp").textContent = itens.filter(i => i.area === "hp").length;
+  $("#cMec").textContent = itens.filter(i => i.area === "mec").length;
+  $("#cDisp").textContent = itens.filter(i => i.area === "disp").length;
+  const cont = {}; base.forEach(i => cont[i.categoria] = (cont[i.categoria]||0)+1);
+  // na visão geral, mostra só categorias que têm itens (são muitas)
+  const cats = aba === "geral" ? CATEGORIAS.filter(c => cont[c]) : catsDaAba();
+  $("#chips").innerHTML = ["Todas", ...cats].map(c => {
+    const n = c === "Todas" ? base.length : (cont[c]||0);
+    return `<button class="chip ${c===filtroCat?"on":""}" data-cat="${esc(c)}">${esc(c)} · ${n}</button>`;
+  }).join("");
+  // kpis
+  $("#kItens").textContent = fmt(base.length);
+  $("#kUnid").textContent = fmt(base.filter(i => (i.unidade||"un") === "un" || i.unidade === "pç").reduce((s,i)=>s+num(i.quantidade),0));
+  $("#kBaixo").textContent = fmt(base.filter(abaixo).length);
+  $("#kCat").textContent = Object.keys(cont).length;
+  // headers
+  document.querySelectorAll("th[data-k]").forEach(th => {
+    th.textContent = th.textContent.replace(/ [▲▼]$/,"") + (th.dataset.k===sortK ? (sortDir>0?" ▲":" ▼") : "");
+  });
+  // rows
+  const lista = filtrados();
+  $("#empty").hidden = lista.length > 0;
+  $("#tbody").innerHTML = lista.map(i => {
+    const low = abaixo(i);
+    const sub = [i.material, i.pressao, i.dispositivo && ("Disp.: " + i.dispositivo), i.fornecedor].filter(Boolean).join(" · ");
+    return `<tr class="${low?"low":""}">
+      <td class="mono">${esc(i.idCompra)}${i.codigo?`<div class="s" style="color:var(--muted);font-size:11px">${esc(i.codigo)}</div>`:""}</td>
+      <td><span class="tag ${catClasse(i.categoria)}">${esc(i.categoria)}</span>${aba==="geral"?`<div class="area">${ROTULO[i.area]}</div>`:""}</td>
+      <td class="desc"><div class="t">${esc(i.descricao)}</div>${sub?`<div class="s">${esc(sub)}</div>`:""}${i.obs?`<div class="s">${esc(i.obs)}</div>`:""}</td>
+      <td>${esc(i.medida)}</td>
+      <td><div class="qty ${low?"low":""}">
+        ${podeEscrever?`<button data-menos="${esc(i.id)}" title="Retirar 1">−</button>`:""}
+        <span class="n">${fmt(num(i.quantidade))}</span> <span style="color:var(--muted)">${esc(i.unidade||"un")}</span>
+        ${podeEscrever?`<button data-mais="${esc(i.id)}" title="Adicionar 1">+</button>`:""}
+      </div>${low?`<div class="badge-low">Repor</div>`:""}${pedAbertoDoItem(i.id)?`<div class="badge-ped">Pedido em aberto</div>`:""}</td>
+      <td>${num(i.minimo)?fmt(num(i.minimo)):"—"}</td>
+      <td>${esc(i.local)}</td>
+      <td class="actions">${podeEscrever?`<button data-pedir="${esc(i.id)}" title="Criar pedido de compra">Pedir</button> <button data-edit="${esc(i.id)}">Editar</button>`:""}</td>
+    </tr>`;
+  }).join("");
+}
+
+// ---------- Eventos ----------
+$("#busca").addEventListener("input", render);
+$("#soBaixo").addEventListener("change", render);
+$("#chips").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b){ filtroCat = b.dataset.cat; render(); } });
+document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
+  if (sortK === th.dataset.k) sortDir *= -1; else { sortK = th.dataset.k; sortDir = 1; }
+  render();
+}));
+
+$("#tbody").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit) return abrirItem(b.dataset.edit);
+  if (b.dataset.pedir) return abrirPedido(null, b.dataset.pedir);
+  const id = b.dataset.mais || b.dataset.menos; if (!id) return;
+  const it = itens.find(x => x.id === id); if (!it) return;
+  const nova = Math.max(0, num(it.quantidade) + (b.dataset.mais ? 1 : -1));
+  if (nova === num(it.quantidade)) return;
+  const {id:_, ...dados} = it;
+  await gravar(id, {...dados, quantidade: nova, atualizadoEm: new Date().toISOString()});
+});
+
+// modais
+function abrir(m){ $(m).classList.add("open"); }
+function fechar(m){ $(m).classList.remove("open"); }
+document.querySelectorAll(".backdrop").forEach(bd => {
+  bd.addEventListener("click", e => { if (e.target === bd || e.target.closest("[data-close]")) bd.classList.remove("open"); });
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".backdrop.open").forEach(b=>b.classList.remove("open")); });
+
+const fI = $("#fItem");
+fI.categoria.innerHTML = Object.keys(AREAS).map(a =>
+  `<optgroup label="${esc(AREAS[a].nome)}">${AREAS[a].cats.map(c => `<option>${esc(c)}</option>`).join("")}</optgroup>`).join("");
+function ajustarCamposArea(){
+  const a = areaDaCat(fI.categoria.value);
+  const P = {
+    hp:   ["Pressão de trabalho", "ex.: 250 bar, 10 bar", "ex.: Conexão reta macho 1/2\" NPT x tubo 12 mm", "ex.: Latão, Inox 304, Aço zincado"],
+    mec:  ["Especificação técnica", "ex.: 6205-2RS, carga 14 kN, módulo 2", "ex.: Rolamento rígido de esferas 25x52x15 mm blindado", "ex.: Aço 1045, Bronze, Aço cromo"],
+    disp: ["Especificação técnica", "ex.: 24 Vcc PNP, força 2,4 kN, tolerância h7", "ex.: Pino de centragem Ø10 h7 com cabeça", "ex.: Aço 1045 temperado, Alumínio 6061"]
+  }[a];
+  $("#lblPressao").textContent = P[0];
+  fI.pressao.placeholder = P[1]; fI.descricao.placeholder = P[2]; fI.material.placeholder = P[3];
+}
+fI.categoria.addEventListener("change", ajustarCamposArea);
+
+function abrirItem(id){
+  editId = id || null;
+  pendenteVinculo = null;
+  fI.reset();
+  const it = id ? itens.find(x => x.id === id) : null;
+  $("#mTitulo").textContent = it ? "Editar item" : "Novo item";
+  $("#btnExcluir").hidden = !it;
+  $("#fotoMsg").textContent = "A foto é lida pelo Claude; confira os campos antes de salvar.";
+  if (it) COLS.forEach(k => { if (fI[k]) fI[k].value = it[k] ?? ""; });
+  else if (filtroCat !== "Todas") fI.categoria.value = filtroCat;
+  else if (aba !== "geral") fI.categoria.value = AREAS[aba].cats[0];
+  ajustarCamposArea();
+  abrir("#mItem");
+  setTimeout(()=>fI.idCompra.focus(), 30);
+}
+$("#btnNovo").addEventListener("click", () => abrirItem(null));
+
+fI.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = {};
+  COLS.forEach(k => d[k] = (fI[k].value ?? "").trim());
+  d.quantidade = num(d.quantidade); d.minimo = num(d.minimo);
+  d.area = areaDaCat(d.categoria);
+  d.atualizadoEm = new Date().toISOString();
+  const dup = itens.find(x => x.idCompra.toLowerCase() === d.idCompra.toLowerCase() && x.id !== editId);
+  if (dup && !editId) { /* permite, mas avisa */ toast("Atenção: já existe item com este ID de compra."); }
+  const id = editId || backend.novoId();
+  if (await gravar(id, d)) {
+    fechar("#mItem"); toast(editId ? "Item atualizado" : "Item cadastrado");
+    // item cadastrado a partir de um pedido recebido: liga o pedido ao novo item
+    if (pendenteVinculo && !editId) {
+      const p = pedidos.find(x => x.id === pendenteVinculo);
+      if (p) gravarPedido(p.id, {...semId(p), itemId: id, entradaRegistrada: true});
+    }
+  }
+  pendenteVinculo = null;
+});
+
+$("#btnExcluir").addEventListener("click", () => {
+  const it = itens.find(x => x.id === editId); if (!it) return;
+  $("#confTxt").textContent = "Excluir item?";
+  $("#confSub").textContent = `${it.idCompra} — ${it.descricao}`;
+  $("#confOk").dataset.alvo = "item";
+  abrir("#mConf");
+});
+$("#confOk").addEventListener("click", async () => {
+  if ($("#confOk").dataset.alvo === "pedido") {
+    try { await backend.ped.del(pEditId); toast("Pedido excluído"); } catch(e){ toast("Não foi possível excluir."); }
+    fechar("#mConf"); fechar("#mPed"); return;
+  }
+  try { await backend.del(editId); toast("Item excluído"); } catch(e){ toast("Não foi possível excluir."); }
+  fechar("#mConf"); fechar("#mItem");
+});
+
+// CSV export (copiar)
+function csvCel(v){ v = String(v ?? ""); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+$("#btnCsv").addEventListener("click", async () => {
+  const linhas = [COLS.join(";"), ...filtrados().map(i => COLS.map(k => csvCel(k==="quantidade"||k==="minimo" ? String(num(i[k])).replace(".",",") : i[k])).join(";"))];
+  try { await navigator.clipboard.writeText(linhas.join("\n")); toast(`${linhas.length-1} itens copiados — cole no Excel`); }
+  catch(e){ toast("Não foi possível copiar."); }
+});
+
+// CSV import
+$("#btnImport").addEventListener("click", () => { $("#txtCsv").value=""; $("#arqCsv").value=""; abrir("#mImport"); });
+$("#arqCsv").addEventListener("change", async e => { const f = e.target.files[0]; if (f) $("#txtCsv").value = await f.text(); });
+function parseCsv(txt){
+  const sep = (txt.split("\n")[0].match(/;/g)||[]).length >= (txt.split("\n")[0].match(/,/g)||[]).length ? ";" : ",";
+  const rows = []; let row = [], cel = "", q = false;
+  for (let i=0;i<txt.length;i++){
+    const c = txt[i];
+    if (q){ if (c === '"'){ if (txt[i+1] === '"'){ cel+='"'; i++; } else q=false; } else cel+=c; }
+    else if (c === '"') q = true;
+    else if (c === sep){ row.push(cel); cel=""; }
+    else if (c === "\n" || c === "\r"){ if (c==="\r" && txt[i+1]==="\n") i++; row.push(cel); rows.push(row); row=[]; cel=""; }
+    else cel += c;
+  }
+  if (cel || row.length){ row.push(cel); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+const ALIAS = {idcompra:"idCompra",id:"idCompra",idecompra:"idCompra",pedido:"idCompra",codigo:"codigo",codigodebarras:"codigo",ean:"codigo",referencia:"codigo",categoria:"categoria",descricao:"descricao",medida:"medida",rosca:"medida",material:"material",quantidade:"quantidade",qtd:"quantidade",unidade:"unidade",un:"unidade",minimo:"minimo",estoqueminimo:"minimo",pressao:"pressao",local:"local",localizacao:"local",fornecedor:"fornecedor",obs:"obs",observacoes:"obs",dispositivo:"dispositivo",equipamento:"dispositivo",maquina:"dispositivo",especificacao:"pressao"};
+$("#fImport").addEventListener("submit", async e => {
+  e.preventDefault();
+  const rows = parseCsv($("#txtCsv").value);
+  if (rows.length < 2) return toast("Nada para importar.");
+  const head = rows[0].map(h => ALIAS[norm(h)] || null);
+  if (!head.includes("idCompra") || !head.includes("descricao")) return toast("O cabeçalho precisa ter ao menos idCompra e descricao.");
+  let n = 0;
+  for (const r of rows.slice(1)){
+    const d = {}; COLS.forEach(k => d[k] = "");
+    head.forEach((k,i) => { if (k) d[k] = (r[i] ?? "").trim(); });
+    if (!d.idCompra || !d.descricao) continue;
+    const cat = CATEGORIAS.find(c => norm(c) === norm(d.categoria) || norm(c).startsWith(norm(d.categoria)) && d.categoria);
+    d.categoria = cat || OUTROS[aba] || OUTROS.hp;
+    d.area = areaDaCat(d.categoria);
+    d.quantidade = num(d.quantidade); d.minimo = num(d.minimo); d.unidade = d.unidade || "un";
+    d.atualizadoEm = new Date().toISOString();
+    const ex = itens.find(x => String(x.idCompra).toLowerCase() === d.idCompra.toLowerCase() && norm(x.descricao) === norm(d.descricao));
+    if (await gravar(ex ? ex.id : backend.novoId(), d)) n++; else break;
+  }
+  fechar("#mImport"); toast(`${n} itens importados`);
+});
+
+// ---------- Pedidos ----------
+const STATUS = ["Requisitado","Aprovado","Pedido emitido","Em trânsito","Recebido","Cancelado"];
+const FECHADOS = ["Recebido","Cancelado"];
+const PCOLS = ["numero","dataPedido","descricao","idCompra","area","quantidade","unidade","solicitante","dispositivo","fornecedor","numeroPC","previsao","status","obs"];
+const stCls = s => "st st-" + String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g,"-");
+const hoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const dataBR = s => s ? s.split("-").reverse().join("/") : "";
+const pAberto = p => !FECHADOS.includes(p.status);
+const pAtrasado = p => pAberto(p) && p.previsao && p.previsao < hoje();
+const pedAbertoDoItem = id => pedidos.some(p => p.itemId === id && pAberto(p));
+const fP = $("#fPed");
+fP.status.innerHTML = STATUS.map(s => `<option>${esc(s)}</option>`).join("");
+
+function proximoNumero(){
+  const ano = new Date().getFullYear();
+  const max = pedidos.reduce((m,p) => { const r = String(p.numero||"").match(new RegExp("^REQ-" + ano + "-(\\d+)$")); return r ? Math.max(m, +r[1]) : m; }, 0);
+  return `REQ-${ano}-${String(max+1).padStart(4,"0")}`;
+}
+
+function pFiltrados(){
+  const q = $("#pBusca").value.trim().toLowerCase();
+  const ar = $("#pArea").value;
+  return pedidos.filter(p => {
+    if (ar && p.area !== ar) return false;
+    if (pFiltro === "Abertos" && !pAberto(p)) return false;
+    if (pFiltro === "Atrasados" && !pAtrasado(p)) return false;
+    if (STATUS.includes(pFiltro) && p.status !== pFiltro) return false;
+    if (!q) return true;
+    return PCOLS.some(k => String(p[k] ?? "").toLowerCase().includes(q));
+  }).sort((a,b) => (pAberto(b) - pAberto(a)) || String(b.dataPedido||"").localeCompare(String(a.dataPedido||"")) || String(b.numero||"").localeCompare(String(a.numero||""), "pt-BR", {numeric:true}));
+}
+
+function renderPedidos(){
+  const lim = new Date(Date.now() - 30*864e5).toISOString().slice(0,10);
+  $("#kpAbertos").textContent = pedidos.filter(pAberto).length;
+  $("#kpAtras").textContent = pedidos.filter(pAtrasado).length;
+  $("#kpReq").textContent = pedidos.filter(p => p.status === "Requisitado").length;
+  $("#kpRec").textContent = pedidos.filter(p => p.status === "Recebido" && (p.dataRecebimento||"") >= lim).length;
+  const filtros = ["Abertos","Atrasados",...STATUS,"Todos"];
+  const conta = f => f === "Todos" ? pedidos.length : f === "Abertos" ? pedidos.filter(pAberto).length : f === "Atrasados" ? pedidos.filter(pAtrasado).length : pedidos.filter(p => p.status === f).length;
+  $("#pChips").innerHTML = filtros.map(f => `<button class="chip ${f===pFiltro?"on":""}" data-pf="${esc(f)}">${esc(f)} · ${conta(f)}</button>`).join("");
+  const lista = pFiltrados();
+  $("#pEmpty").hidden = lista.length > 0;
+  $("#pTbody").innerHTML = lista.map(p => {
+    const atr = pAtrasado(p);
+    const item = p.itemId && itens.find(i => i.id === p.itemId);
+    return `<tr>
+      <td><div class="mono">${esc(p.numero)}</div><div class="s" style="color:var(--muted);font-size:12px">${dataBR(p.dataPedido)}</div></td>
+      <td class="desc"><div class="t">${esc(p.descricao)}</div><div class="s">${[p.idCompra, ROTULO[p.area], p.dispositivo && ("Disp.: "+p.dispositivo)].filter(Boolean).map(esc).join(" · ")}</div>
+        ${item?`<div class="s">Em estoque: ${fmt(num(item.quantidade))} ${esc(item.unidade||"un")}</div>`:""}</td>
+      <td><b>${fmt(num(p.quantidade))}</b> <span style="color:var(--muted)">${esc(p.unidade||"un")}</span></td>
+      <td>${esc(p.solicitante)}</td>
+      <td>${esc(p.fornecedor)}${p.numeroPC?`<div class="s mono" style="color:var(--muted);font-size:12px">PC ${esc(p.numeroPC)}</div>`:""}</td>
+      <td class="${atr?"atras":""}">${p.status==="Recebido" && p.dataRecebimento ? `<span style="color:var(--ok)">Recebido ${dataBR(p.dataRecebimento)}</span>` : (dataBR(p.previsao) || "—")}${atr?"<div style='font-size:11px'>Atrasado</div>":""}</td>
+      <td>${podeEscrever
+        ? `<select class="${stCls(p.status)}" data-pst="${esc(p.id)}" aria-label="Status">${STATUS.map(s => `<option ${s===p.status?"selected":""}>${esc(s)}</option>`).join("")}</select>`
+        : `<span class="${stCls(p.status)}">${esc(p.status)}</span>`}</td>
+      <td class="actions">${podeEscrever?`<button data-pedit="${esc(p.id)}">Editar</button>`:""}</td>
+    </tr>`;
+  }).join("");
+}
+
+$("#pBusca").addEventListener("input", render);
+$("#pArea").addEventListener("change", render);
+$("#pChips").addEventListener("click", e => { const b = e.target.closest("[data-pf]"); if (b){ pFiltro = b.dataset.pf; render(); } });
+$("#pNovo").addEventListener("click", () => abrirPedido(null));
+$("#pTbody").addEventListener("click", e => { const b = e.target.closest("[data-pedit]"); if (b) abrirPedido(b.dataset.pedit); });
+$("#pTbody").addEventListener("change", e => {
+  const sel = e.target.closest("[data-pst]"); if (!sel) return;
+  const p = pedidos.find(x => x.id === sel.dataset.pst); if (!p) return;
+  mudarStatus(p, sel.value).then(ok => { if (!ok) render(); });
+});
+
+async function gravarPedido(id, d){
+  try { await backend.ped.set(id, d); return true; }
+  catch(e){
+    if (e && (e.code === "permission-denied" || (e.code === "invalid_argument" && backend.nome === "db"))) toast("Você não tem permissão para editar os pedidos.");
+    else if (e && e.code === "quota_exceeded") toast("Limite de armazenamento atingido.");
+    else toast("Não foi possível salvar o pedido. Tente novamente.");
+    return false;
+  }
+}
+function semId(p){ const {id, ...d} = p; return d; }
+function comHistorico(d, statusAnterior){
+  const h = Array.isArray(d.historico) ? d.historico.slice(-30) : [];
+  if (d.status !== statusAnterior) h.push({status: d.status, em: new Date().toISOString()});
+  return {...d, historico: h};
+}
+
+// Muda o status; ao virar "Recebido" pergunta se dá entrada no estoque
+async function mudarStatus(p, novo, dadosBase){
+  const base = dadosBase || semId(p);
+  if (novo === "Recebido" && !base.entradaRegistrada) { abrirRecebimento(p.id, base); return false; }
+  const d = comHistorico({...base, status: novo, atualizadoEm: new Date().toISOString()}, p.status);
+  if (novo !== "Recebido") delete d.dataRecebimento;
+  const ok = await gravarPedido(p.id, d);
+  if (ok) toast(`${d.numero}: ${novo}`);
+  return ok;
+}
+
+let recCtx = null;
+function abrirRecebimento(id, base){
+  recCtx = {id, base};
+  const item = base.itemId && itens.find(i => i.id === base.itemId);
+  $("#recTxt").innerHTML = `<b>${esc(base.numero)}</b> — ${esc(base.descricao)}`;
+  $("#recQtd").value = num(base.quantidade);
+  $("#recComItem").hidden = false;
+  if (item) {
+    $("#recOk").textContent = "Dar entrada no estoque";
+    $("#recSaldo").textContent = `Saldo atual: ${fmt(num(item.quantidade))} ${item.unidade||"un"} (${item.idCompra}).`;
+  } else {
+    $("#recOk").textContent = "Cadastrar no estoque";
+    $("#recSaldo").textContent = "Este pedido não está ligado a um item do estoque. Você pode cadastrá-lo agora com a quantidade recebida.";
+  }
+  abrir("#mRec");
+}
+async function concluirRecebimento(darEntrada){
+  if (!recCtx) return;
+  const {id, base} = recCtx;
+  const anterior = (pedidos.find(x => x.id === id) || {}).status;
+  const q = num($("#recQtd").value);
+  const item = base.itemId && itens.find(i => i.id === base.itemId);
+  const d = comHistorico({...base, status: "Recebido", dataRecebimento: hoje(), quantidadeRecebida: q, entradaRegistrada: !!(darEntrada && item), atualizadoEm: new Date().toISOString()}, anterior);
+  if (darEntrada && item) {
+    const {id:_, ...di} = item;
+    if (!(await gravar(item.id, {...di, quantidade: num(item.quantidade) + q, atualizadoEm: new Date().toISOString()}))) return;
+  }
+  if (!(await gravarPedido(id, d))) return;
+  fechar("#mRec"); fechar("#mPed"); recCtx = null;
+  if (darEntrada && !item) {
+    // cadastra novo item já com a quantidade recebida
+    abrirItem(null);
+    ["descricao","idCompra","fornecedor","dispositivo","unidade"].forEach(k => { if (d[k] && fI[k]) fI[k].value = d[k]; });
+    fI.quantidade.value = q;
+    if (d.area && AREAS[d.area]) { fI.categoria.value = AREAS[d.area].cats[0]; ajustarCamposArea(); }
+    pendenteVinculo = id;
+    toast("Pedido recebido. Complete o cadastro do item e salve.");
+  } else toast(darEntrada ? `Entrada de ${fmt(q)} registrada no estoque` : "Pedido marcado como recebido");
+}
+let pendenteVinculo = null; // pedido a ligar ao item recém-cadastrado
+$("#recOk").addEventListener("click", () => concluirRecebimento(true));
+$("#recSo").addEventListener("click", () => concluirRecebimento(false));
+
+function opcoesItens(){
+  $("#dlItens").innerHTML = itens.slice().sort((a,b) => String(a.descricao).localeCompare(String(b.descricao),"pt-BR"))
+    .map(i => `<option value="${esc(i.idCompra + " — " + i.descricao)}"></option>`).join("");
+}
+function itemDaRef(ref){ return itens.find(i => (i.idCompra + " — " + i.descricao) === ref); }
+fP.itemRef.addEventListener("input", () => {
+  const i = itemDaRef(fP.itemRef.value); if (!i) return;
+  fP.descricao.value = i.descricao || ""; fP.idCompra.value = i.idCompra || "";
+  fP.area.value = i.area || "hp"; fP.unidade.value = i.unidade || "un";
+  if (!fP.fornecedor.value) fP.fornecedor.value = i.fornecedor || "";
+  if (!fP.dispositivo.value) fP.dispositivo.value = i.dispositivo || "";
+});
+
+function abrirPedido(id, itemId){
+  pEditId = id || null;
+  fP.reset(); opcoesItens();
+  const p = id ? pedidos.find(x => x.id === id) : null;
+  $("#pTitulo").textContent = p ? "Editar pedido" : "Novo pedido";
+  $("#pExcluir").hidden = !p;
+  if (p) {
+    PCOLS.forEach(k => { if (fP[k]) fP[k].value = p[k] ?? ""; });
+    const i = p.itemId && itens.find(x => x.id === p.itemId);
+    fP.itemRef.value = i ? i.idCompra + " — " + i.descricao : "";
+    $("#pHist").innerHTML = (p.historico||[]).map(h => `<span>${esc(h.status)}: ${new Date(h.em).toLocaleDateString("pt-BR")}</span>`).join("");
+  } else {
+    $("#pHist").innerHTML = "";
+    fP.numero.value = proximoNumero();
+    fP.dataPedido.value = hoje();
+    fP.status.value = "Requisitado";
+    let solic = ""; try { solic = localStorage.getItem("estoque-solicitante") || ""; } catch(e){}
+    fP.solicitante.value = solic || $("#pNovo").dataset.email || "";
+    if (aba !== "geral" && AREAS[aba]) fP.area.value = aba;
+    const i = itemId && itens.find(x => x.id === itemId);
+    if (i) {
+      fP.itemRef.value = i.idCompra + " — " + i.descricao;
+      fP.itemRef.dispatchEvent(new Event("input"));
+      const falta = num(i.minimo) - num(i.quantidade);
+      fP.quantidade.value = falta > 0 ? falta : 1;
+    }
+  }
+  abrir("#mPed");
+}
+
+fP.addEventListener("submit", async e => {
+  e.preventDefault();
+  const ant = pEditId ? pedidos.find(x => x.id === pEditId) : null;
+  const d = ant ? semId(ant) : {};
+  PCOLS.forEach(k => d[k] = (fP[k].value ?? "").trim());
+  d.quantidade = num(d.quantidade);
+  d.numero = d.numero || proximoNumero();
+  const it = itemDaRef(fP.itemRef.value);
+  d.itemId = it ? it.id : (fP.itemRef.value.trim() ? (ant && ant.itemId) || "" : "");
+  try { if (d.solicitante) localStorage.setItem("estoque-solicitante", d.solicitante); } catch(e){}
+  const id = pEditId || backend.ped.novoId();
+  if (d.status === "Recebido" && !(ant && ant.status === "Recebido")) {
+    // passa pelo recebimento para oferecer a entrada no estoque
+    fechar("#mPed");
+    return abrirRecebimento(id, d);
+  }
+  if (await gravarPedido(id, comHistorico({...d, atualizadoEm: new Date().toISOString()}, ant ? ant.status : null))) {
+    fechar("#mPed"); toast(ant ? "Pedido atualizado" : `Pedido ${d.numero} criado`);
+  }
+});
+
+$("#pExcluir").addEventListener("click", () => {
+  const p = pedidos.find(x => x.id === pEditId); if (!p) return;
+  $("#confTxt").textContent = "Excluir pedido?";
+  $("#confSub").textContent = `${p.numero} — ${p.descricao}`;
+  $("#confOk").dataset.alvo = "pedido";
+  abrir("#mConf");
+});
+
+$("#pCsv").addEventListener("click", async () => {
+  const cols = ["numero","dataPedido","descricao","idCompra","area","quantidade","unidade","solicitante","dispositivo","fornecedor","numeroPC","previsao","status","dataRecebimento","obs"];
+  const linhas = [cols.join(";"), ...pFiltrados().map(p => cols.map(k => csvCel(k==="quantidade" ? String(num(p[k])).replace(".",",") : k==="area" ? ROTULO[p.area]||"" : p[k])).join(";"))];
+  try { await navigator.clipboard.writeText(linhas.join("\n")); toast(`${linhas.length-1} pedidos copiados — cole no Excel`); }
+  catch(e){ toast("Não foi possível copiar."); }
+});
+
+// ---------- Câmera: leitura de código e de etiqueta ----------
+let sampleFn = null, podeImagem = false;
+async function iniciarClaude(){
+  try {
+    if (!(window.claude && window.claude.use)) { atualizarFoto(); return; }
+    sampleFn = await window.claude.use("sample");
+    if (sampleFn) { const l = await sampleFn.limits().catch(()=>null); podeImagem = !!(l && l.images); }
+  } catch(e){ sampleFn = null; }
+  atualizarFoto();
+}
+function atualizarFoto(){
+  $("#fotoBar").hidden = !podeImagem;
+  $("#optEtiqueta").hidden = !podeImagem || !podeEscrever;
+}
+
+// reduz a foto (celulares geram 12+ MP)
+async function reduzir(file, max=1600){
+  const img = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
+  return {canvas: c, blob};
+}
+
+let zxingP = null;
+function carregarZXing(){
+  if (window.ZXing) return Promise.resolve(window.ZXing);
+  if (!zxingP) zxingP = new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+    s.onload = () => window.ZXing ? ok(window.ZXing) : no();
+    s.onerror = no;
+    document.head.appendChild(s);
+  });
+  return zxingP;
+}
+
+async function decodificar(canvas, blob){
+  // 1) leitor nativo do navegador (Chrome/Android)
+  if ("BarcodeDetector" in window) {
+    try {
+      const r = await new BarcodeDetector().detect(canvas);
+      if (r && r.length) return r[0].rawValue;
+    } catch(e){}
+  }
+  // 2) biblioteca ZXing
+  try {
+    const ZX = await carregarZXing();
+    const hints = new Map(); hints.set(ZX.DecodeHintType.TRY_HARDER, true);
+    const reader = new ZX.MultiFormatReader(); reader.setHints(hints);
+    const ctx = canvas.getContext("2d");
+    const data = ctx.getImageData(0,0,canvas.width,canvas.height);
+    const lum = new ZX.RGBLuminanceSource(rgbaParaLum(data), canvas.width, canvas.height);
+    const res = reader.decode(new ZX.BinaryBitmap(new ZX.HybridBinarizer(lum)));
+    if (res && res.getText()) return res.getText();
+  } catch(e){}
+  // 3) Claude lê o código na imagem
+  if (sampleFn && podeImagem) {
+    try {
+      const r = await sampleFn.json(
+        'A imagem mostra uma peça, embalagem ou etiqueta de estoque industrial. Leia o código de barras ou QR code (ou, se não houver, o código/referência impresso mais evidente). Responda só com JSON: {"codigo": "<texto lido ou vazio>"}',
+        {images: blob}
+      );
+      if (r && r.codigo) return String(r.codigo).trim();
+    } catch(e){}
+  }
+  return null;
+}
+function rgbaParaLum(img){
+  const d = img.data, out = new Uint8ClampedArray(img.width*img.height);
+  for (let i=0, j=0; i<d.length; i+=4, j++) out[j] = (d[i]*299 + d[i+1]*587 + d[i+2]*114) / 1000;
+  return out;
+}
+
+const normCod = s => String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function acharPorCodigo(cod){
+  const n = normCod(cod); if (!n) return [];
+  const exatos = itens.filter(i => normCod(i.idCompra) === n || normCod(i.codigo) === n);
+  if (exatos.length) return exatos;
+  return itens.filter(i => (n.length >= 4) && (normCod(i.codigo).includes(n) || normCod(i.idCompra).includes(n) || n.includes(normCod(i.codigo)||"\u0000")));
+}
+
+$("#btnScan").addEventListener("click", () => {
+  $("#scanOpcoes").hidden = false; $("#scanRes").hidden = true; $("#scanRes").innerHTML = "";
+  $("#fotoCodigo").value = ""; $("#fotoNovo").value = "";
+  atualizarFoto(); abrir("#mScan");
+});
+
+$("#fotoCodigo").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const res = $("#scanRes");
+  $("#scanOpcoes").hidden = true; res.hidden = false;
+  res.innerHTML = `<p><span class="spin"></span>Lendo o código…</p>`;
+  let cod = null;
+  try { const {canvas, blob} = await reduzir(f); cod = await decodificar(canvas, blob); } catch(err){}
+  if (!cod) {
+    res.innerHTML = `<p>Não consegui ler um código nesta foto. Tente aproximar e focar o código, com boa luz.</p>
+      <div class="mov"><button type="button" id="scanDeNovo">Tentar de novo</button></div>`;
+    $("#scanDeNovo").onclick = () => { $("#scanOpcoes").hidden = false; res.hidden = true; e.target.value = ""; };
+    return;
+  }
+  mostrarAchados(cod);
+});
+
+function mostrarAchados(cod){
+  const res = $("#scanRes");
+  const achados = acharPorCodigo(cod);
+  let html = `<p class="note" style="margin-top:0">Código lido: <span class="mono" style="color:var(--ink)">${esc(cod)}</span></p>`;
+  if (!achados.length) {
+    html += `<p>Nenhum item com esse código no estoque.</p>`;
+    if (podeEscrever) html += `<div class="mov"><button type="button" class="primary" id="scanNovo">Cadastrar novo item com este código</button></div>`;
+    res.innerHTML = html;
+    const b = $("#scanNovo");
+    if (b) b.onclick = () => { fechar("#mScan"); abrirItem(null); fI.codigo.value = cod; };
+    return;
+  }
+  html += achados.map(i => `<div class="achado" data-id="${esc(i.id)}">
+    <div><span class="tag ${catClasse(i.categoria)}">${esc(i.categoria)}</span> <span class="mono">${esc(i.idCompra)}</span></div>
+    <div style="font-weight:500;margin-top:6px">${esc(i.descricao)}</div>
+    <div class="note" style="margin-top:2px">Em estoque: <b style="color:var(--ink)">${fmt(num(i.quantidade))} ${esc(i.unidade||"un")}</b>${i.local?` · ${esc(i.local)}`:""}</div>
+    ${podeEscrever?`<div class="mov">
+      <input type="number" min="0" step="any" value="1" class="movQtd" aria-label="Quantidade">
+      <button type="button" data-mov="saida">Saída</button>
+      <button type="button" data-mov="entrada">Entrada</button>
+      <button type="button" data-mov="editar">Editar</button>
+    </div>`:""}
+  </div>`).join("");
+  res.innerHTML = html;
+}
+
+$("#scanRes").addEventListener("click", async e => {
+  const b = e.target.closest("[data-mov]"); if (!b) return;
+  const box = b.closest(".achado"); const id = box.dataset.id;
+  const it = itens.find(x => x.id === id); if (!it) return;
+  if (b.dataset.mov === "editar") { fechar("#mScan"); return abrirItem(id); }
+  const q = num(box.querySelector(".movQtd").value);
+  if (q <= 0) return toast("Informe uma quantidade maior que zero.");
+  const atual = num(it.quantidade);
+  if (b.dataset.mov === "saida" && q > atual) return toast(`Só há ${fmt(atual)} ${it.unidade||"un"} em estoque.`);
+  const nova = b.dataset.mov === "entrada" ? atual + q : atual - q;
+  const {id:_, ...dados} = it;
+  if (await gravar(id, {...dados, quantidade: nova, atualizadoEm: new Date().toISOString()})) {
+    toast(`${b.dataset.mov === "entrada" ? "Entrada" : "Saída"} de ${fmt(q)} registrada · saldo ${fmt(nova)}`);
+    fechar("#mScan");
+  }
+});
+
+// Leitura de etiqueta / nota pelo Claude
+async function lerEtiqueta(file){
+  const {blob} = await reduzir(file, 2000);
+  const prompt = `Você recebe a foto de uma etiqueta, embalagem, peça ou nota fiscal de um item de almoxarifado industrial: componentes hidráulicos e pneumáticos (conexões, válvulas, mangueiras, tubos, cilindros, vedações), componentes mecânicos (rolamentos, eixos, buchas, engrenagens, correias, acoplamentos, guias lineares, molas, parafusos, graxas) ou componentes próprios de dispositivos (peças usinadas/sob desenho com nº de desenho, placas e bases, grampos, pinos de centragem, batentes, sensores, motores, componentes elétricos).
+Extraia os dados visíveis. Não invente: deixe "" quando não estiver na imagem.
+Categoria deve ser exatamente uma de: ${CATEGORIAS.join(" | ")}.
+Unidade deve ser uma de: un, m, kg, cx, pç, bisnaga, balde, rolo, L.
+Descrição em português, curta e técnica (tipo de peça + principais características), ex.: "Conexão reta macho 1/2\\" NPT x tubo 12 mm".
+Responda só com JSON neste formato:
+{"idCompra":"","codigo":"","categoria":"","descricao":"","medida":"","material":"","pressao":"","quantidade":"","unidade":"","fornecedor":""}
+- idCompra: número de pedido/ordem de compra, se aparecer.
+- codigo: código de barras, EAN, part number, referência do fabricante ou nº do desenho (com revisão).
+- medida: bitola, rosca, diâmetro, comprimento (ex.: 1/2" BSP, M8x30, 3/8").
+- pressao: para hidráulica/pneumática, a pressão de trabalho (ex.: 250 bar); para mecânicos, a especificação técnica principal (ex.: 6205-2RS, carga 14 kN, módulo 2).
+- quantidade: número de unidades na embalagem/nota, se houver.
+- fornecedor: fabricante ou fornecedor.`;
+  return sampleFn.json(prompt, {images: blob});
+}
+function preencherForm(d){
+  let n = 0;
+  COLS.forEach(k => {
+    const v = d && d[k] != null ? String(d[k]).trim() : "";
+    if (!v || !fI[k]) return;
+    if (k === "categoria") { const c = CATEGORIAS.find(x => norm(x) === norm(v)); if (c) { fI.categoria.value = c; ajustarCamposArea(); n++; } return; }
+    if (k === "unidade") { if ([...fI.unidade.options].some(o => o.value === v)) { fI.unidade.value = v; n++; } return; }
+    if (k === "quantidade") { if (num(v) > 0) { fI.quantidade.value = num(v); n++; } return; }
+    if (!fI[k].value.trim() || fI[k].value === "0") { fI[k].value = v; n++; }
+  });
+  return n;
+}
+async function fotoParaForm(file, origem){
+  const msg = $("#fotoMsg"), lbl = $("#fotoBar .fotobtn");
+  lbl.classList.add("busy");
+  msg.innerHTML = `<span class="spin"></span>Lendo a foto… (pode levar alguns segundos)`;
+  try {
+    const d = await lerEtiqueta(file);
+    const n = preencherForm(d);
+    msg.textContent = n ? `${n} campos preenchidos pela foto. Confira antes de salvar.` : "Não encontrei dados legíveis nesta foto.";
+  } catch(e){
+    const c = e && e.code;
+    msg.textContent = c === "not_granted" || c === "sampling_disabled" ? "Leitura por foto não autorizada nesta conta."
+      : c === "rate_limited" ? "Muitas leituras seguidas. Aguarde um pouco e tente de novo."
+      : c === "image_rejected" ? "Não foi possível usar esta imagem. Tente outra foto."
+      : "Não consegui ler a foto. Tente de novo com boa luz e foco.";
+    if (c === "not_granted" || c === "sampling_disabled") { podeImagem = false; }
+  } finally { lbl.classList.remove("busy"); }
+}
+$("#fotoEtiqueta").addEventListener("change", e => { const f = e.target.files[0]; if (f) fotoParaForm(f); e.target.value = ""; });
+$("#fotoNovo").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  fechar("#mScan"); abrirItem(null); fotoParaForm(f); e.target.value = "";
+});
+
+lerHash();
+iniciar();
+iniciarClaude();
+</script>
+</body>
+</html>
