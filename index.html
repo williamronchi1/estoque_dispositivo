@@ -113,6 +113,51 @@
   .st-Cancelado{background:#f6e3e1;color:#a2332a;text-decoration:line-through}
   .atras{color:var(--bad);font-weight:600}
   .badge-ped{font-size:11px;color:#a85b12;font-weight:500}
+  /* ----- Gastos ----- */
+  .kpi .kd{font-size:11px;color:var(--muted);margin-top:2px}
+  .gpainel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:6px}
+  .gcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+  .gmes{grid-column:1/-1}
+  .gtit{font-weight:600;font-size:14px}
+  .gsub{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+  .cols{position:relative;height:190px;margin-top:14px;display:flex;align-items:flex-end;gap:2px;padding-left:56px;border-bottom:1px solid var(--line)}
+  .cols .grid-l{position:absolute;left:56px;right:0;border-top:1px solid #eceeec;pointer-events:none}
+  .cols .grid-t{position:absolute;left:0;width:50px;text-align:right;font-size:11px;color:var(--muted);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+  .cols .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;cursor:default}
+  .cols .col:hover{background:rgba(37,99,168,.05)}
+  .cols .bar{width:100%;max-width:24px;background:#2563a8;border-radius:4px 4px 0 0;min-height:0}
+  .cols .col.zero .bar{height:0 !important}
+  .cols .val{font-size:11px;color:var(--ink);margin-bottom:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cols .mlab{position:absolute;bottom:-20px;font-size:11px;color:var(--muted);white-space:nowrap}
+  .cols-wrap{padding-bottom:22px}
+  .hbars{margin-top:12px;display:grid;gap:9px}
+  .hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:13px;cursor:default}
+  .hb .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hb .v{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+  .hb .trilho{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0}
+  .hb .fill{height:100%;background:#2563a8;border-radius:0 4px 4px 0;min-width:2px}
+  .hb .pct{color:var(--muted);font-weight:400;font-size:11px;margin-left:4px}
+  .hvazio{color:var(--muted);font-size:13px;margin-top:12px}
+  .gtip{position:fixed;z-index:40;background:#1f2624;color:#fff;font-size:12px;padding:7px 10px;border-radius:6px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.2);line-height:1.45}
+  .gtip b{font-variant-numeric:tabular-nums}
+  .sit{font-size:12px;padding:3px 9px;border-radius:999px;font-weight:500;white-space:nowrap}
+  .sit-r{background:#e4f3ea;color:#2f7d4f}.sit-c{background:#fff3e0;color:#a85b12}.sit-p{background:#eef0ee;color:#3c4441}
+  .vcell{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .gtotal{text-align:right;font-size:14px;margin-top:10px;color:var(--muted)}
+  .gtotal b{color:var(--ink);font-size:16px;margin-left:6px}
+  .ptotal{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:#f4f7fb;border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted)}
+  .ptotal b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+  @media (max-width:1000px){ .gpainel{grid-template-columns:1fr 1fr} }
+  @media (max-width:860px){
+    .gpainel{grid-template-columns:1fr}
+    .cols{height:160px;padding-left:50px}
+    .cols .grid-l{left:50px}.cols .grid-t{width:46px;white-space:nowrap;font-size:10px}
+    .cols .mlab{font-size:10px}
+    .cols .mlab.alt, .cols .mlab .ano{display:none}
+    .cols .val{display:none}
+    .cols .col.destaque .val{display:block}
+    tbody td.vcell{font-size:15px}
+  }
   .hist{font-size:12px;color:var(--muted);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
   .hist:empty{display:none}
   .hist span{display:inline-block;margin-right:12px}
@@ -197,6 +242,7 @@
   <a href="#mecanicos" data-aba="mec">Componentes Mecânicos <span class="cnt" id="cMec">0</span></a>
   <a href="#dispositivo" data-aba="disp">Componentes do Dispositivo <span class="cnt" id="cDisp">0</span></a>
   <a href="#pedidos" data-aba="pedidos" class="abaped">Pedidos <span class="cnt" id="cPed">0</span></a>
+  <a href="#gastos" data-aba="gastos">Gastos</a>
 </nav>
 
 <main>
@@ -279,6 +325,76 @@
     <div class="empty" id="pEmpty" hidden>Nenhum pedido encontrado. Clique em <b>+ Novo pedido</b> ou no botão <b>Pedir</b> de um item do estoque.</div>
   </div>
 </div>
+
+<div id="secGastos" hidden>
+  <div class="toolbar">
+    <select id="gPeriodo" aria-label="Período">
+      <option value="mes">Este mês</option>
+      <option value="mesant">Mês passado</option>
+      <option value="3m">Últimos 3 meses</option>
+      <option value="ano" selected>Este ano</option>
+      <option value="12m">Últimos 12 meses</option>
+      <option value="tudo">Todo o período</option>
+    </select>
+    <select id="gArea" aria-label="Área">
+      <option value="">Todas as áreas</option>
+      <option value="hp">Hidráulica e Pneumática</option>
+      <option value="mec">Componentes Mecânicos</option>
+      <option value="disp">Componentes do Dispositivo</option>
+    </select>
+    <input id="gBusca" type="search" placeholder="Buscar por descrição, fornecedor, dispositivo, nota fiscal…">
+    <button id="gCsv" title="Copia os lançamentos filtrados em CSV (cole no Excel)">Copiar CSV</button>
+    <button class="primary" id="gNovo">+ Lançar gasto</button>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi"><div class="l">Gasto realizado</div><div class="v" id="kgReal">R$ 0</div><div class="kd">pedidos recebidos + lançamentos avulsos</div></div>
+    <div class="kpi"><div class="l">Comprometido</div><div class="v" id="kgComp">R$ 0</div><div class="kd">pedido emitido / em trânsito</div></div>
+    <div class="kpi"><div class="l">Previsto</div><div class="v" id="kgPrev">R$ 0</div><div class="kd">requisitado / aprovado</div></div>
+    <div class="kpi"><div class="l">Média mensal realizada</div><div class="v" id="kgMedia">R$ 0</div><div class="kd" id="kgMediaD"></div></div>
+  </section>
+
+  <div class="gpainel">
+    <div class="gcard gmes">
+      <div class="gtit">Gasto realizado por mês <span class="gsub">últimos 12 meses</span></div>
+      <div class="cols" id="gMeses"></div>
+    </div>
+    <div class="gcard">
+      <div class="gtit">Por área <span class="gsub">realizado no período</span></div>
+      <div class="hbars" id="gPorArea"></div>
+    </div>
+    <div class="gcard">
+      <div class="gtit">Por fornecedor <span class="gsub">realizado no período</span></div>
+      <div class="hbars" id="gPorForn"></div>
+    </div>
+    <div class="gcard">
+      <div class="gtit">Por dispositivo <span class="gsub">realizado no período</span></div>
+      <div class="hbars" id="gPorDisp"></div>
+    </div>
+  </div>
+
+  <div class="gtit" style="margin:18px 0 8px">Lançamentos do período</div>
+  <div class="chips" id="gChips"></div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="nosort">Data</th>
+          <th class="nosort">Descrição</th>
+          <th class="nosort">Área</th>
+          <th class="nosort">Fornecedor / NF</th>
+          <th class="nosort">Situação</th>
+          <th class="nosort" style="text-align:right">Valor</th>
+          <th class="nosort"></th>
+        </tr>
+      </thead>
+      <tbody id="gTbody"></tbody>
+    </table>
+    <div class="empty" id="gEmpty" hidden>Nenhum gasto neste período. Informe o <b>valor unitário</b> nos pedidos ou clique em <b>+ Lançar gasto</b> para registrar frete, serviço, usinagem etc.</div>
+  </div>
+  <div class="gtotal" id="gTotal"></div>
+</div>
+<div id="gTip" class="gtip" hidden></div>
 </main>
 
 <!-- Modal item -->
@@ -383,6 +499,10 @@
       <label>Nº do pedido de compra (PC)<input name="numeroPC" placeholder="ex.: 4500123456"></label>
       <label>Previsão de entrega<input name="previsao" type="date"></label>
       <label>Status<select name="status"></select></label>
+      <label>Valor unitário (R$)<input name="valorUnitario" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></label>
+      <label>Frete / outros custos (R$)<input name="valorFrete" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></label>
+      <label>Nota fiscal<input name="notaFiscal" placeholder="nº da NF"></label>
+      <div class="ptotal"><span>Valor total do pedido</span><b id="pTotalV">R$ 0,00</b></div>
       <label class="full">Observações<textarea name="obs" rows="2"></textarea></label>
     </div>
     <div class="hist" id="pHist"></div>
@@ -401,7 +521,11 @@
     <h2>Pedido recebido</h2>
     <p id="recTxt" style="margin-top:0"></p>
     <div id="recComItem">
-      <label style="max-width:200px">Quantidade recebida<input type="number" step="any" min="0" id="recQtd"></label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <label style="max-width:180px">Quantidade recebida<input type="number" step="any" min="0" id="recQtd"></label>
+        <label style="max-width:180px">Valor unitário (R$)<input type="number" step="0.01" min="0" id="recValor" inputmode="decimal"></label>
+        <label style="max-width:180px">Nota fiscal<input id="recNF"></label>
+      </div>
       <p class="note" id="recSaldo"></p>
     </div>
     <div class="mfoot" style="flex-wrap:wrap">
@@ -410,6 +534,39 @@
       <button type="button" class="primary" id="recOk">Dar entrada no estoque</button>
     </div>
   </div>
+</div>
+
+<!-- Modal gasto avulso -->
+<div class="backdrop" id="mGasto">
+  <form class="modal" id="fGasto">
+    <h2 id="gTitulo">Lançar gasto</h2>
+    <p class="note" style="margin-top:0">Para gastos que não são pedidos de peças: frete, serviço, usinagem, ferramentas, material de consumo…</p>
+    <div class="grid">
+      <label>Data *<input name="data" type="date" required></label>
+      <label>Tipo<select name="tipo">
+        <option>Frete</option><option>Serviço / mão de obra</option><option>Usinagem / fabricação</option>
+        <option>Ferramentas</option><option>Material de consumo</option><option>Outros</option>
+      </select></label>
+      <label class="full">Descrição *<input name="descricao" required placeholder="ex.: Usinagem de 4 pinos de centragem"></label>
+      <label>Valor (R$) *<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal"></label>
+      <label>Área<select name="area">
+        <option value="hp">Hidráulica e Pneumática</option>
+        <option value="mec">Componentes Mecânicos</option>
+        <option value="disp">Componentes do Dispositivo</option>
+      </select></label>
+      <label>Fornecedor<input name="fornecedor"></label>
+      <label>Nota fiscal<input name="notaFiscal"></label>
+      <label>Dispositivo / destino<input name="dispositivo"></label>
+      <label>Nº do pedido de compra (PC)<input name="numeroPC"></label>
+      <label class="full">Observações<textarea name="obs" rows="2"></textarea></label>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="danger" id="gExcluir" hidden>Excluir</button>
+      <div style="flex:1"></div>
+      <button type="button" data-close>Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </form>
 </div>
 
 <!-- Modal confirm -->
@@ -487,6 +644,9 @@ function normalizarItem(i){
 
 let itens = [];          // [{id, ...data}]
 let pedidos = [];        // [{id, ...data}]
+let gastos = [];         // lançamentos avulsos [{id, ...data}]
+let gSit = "Todos";
+let gEditId = null;
 let pFiltro = "Abertos";
 let pEditId = null;
 let aba = "geral";       // geral | hp | mec
@@ -518,7 +678,8 @@ function backendLocal(){
     async set(id, d){ mem[id] = d; save(); },
     async del(id){ delete mem[id]; save(); },
     novoId(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); },
-    ped: storeLocal("estoque-pedidos-v1")
+    ped: storeLocal("estoque-pedidos-v1"),
+    gas: storeLocal("estoque-gastos-v1")
   };
 }
 function storeLocal(KEY){
@@ -536,7 +697,15 @@ function storeLocal(KEY){
 function backendDb(db){
   const col = db.collection("itens");
   const pcol = db.collection("pedidos");
+  const gcol = db.collection("gastos");
+  const sub = (c, pre) => ({
+    listen(f, onErr){ c.onSnapshot(snap => f(snap.docs.map(d => ({id: d.id, ...d.data()}))), e => onErr && onErr(e)); },
+    set(id, d){ return enfileirar(pre+id, () => c.doc(id).set(d)); },
+    del(id){ return enfileirar(pre+id, () => c.doc(id).delete()); },
+    novoId(){ return c.doc().id; }
+  });
   return {
+    gas: sub(gcol, "g:"),
     nome: "db",
     listen(f, onErr){
       const timer = setTimeout(() => status("Sem resposta do servidor ainda — os dados podem estar desatualizados"), 10000);
@@ -583,7 +752,8 @@ async function backendFirebase(cfg){
   const fdb = F.getFirestore(app);
   const col = F.collection(fdb, "itens");
   const pcol = F.collection(fdb, "pedidos");
-  let unsub = null, unsubP = null;
+  const gcol = F.collection(fdb, "gastos");
+  let unsub = null, unsubP = null, unsubG = null;
 
   const be = {
     nome: "firebase",
@@ -596,6 +766,12 @@ async function backendFirebase(cfg){
       set(id, d){ return enfileirar("p:"+id, () => F.setDoc(F.doc(pcol, id), d)); },
       del(id){ return enfileirar("p:"+id, () => F.deleteDoc(F.doc(pcol, id))); },
       novoId(){ return F.doc(pcol).id; }
+    },
+    gas: {
+      listen(){},
+      set(id, d){ return enfileirar("g:"+id, () => F.setDoc(F.doc(gcol, id), d)); },
+      del(id){ return enfileirar("g:"+id, () => F.deleteDoc(F.doc(gcol, id))); },
+      novoId(){ return F.doc(gcol).id; }
     }
   };
 
@@ -608,7 +784,8 @@ async function backendFirebase(cfg){
   A.onAuthStateChanged(auth, async user => {
     if (unsub) { unsub(); unsub = null; }
     if (unsubP) { unsubP(); unsubP = null; }
-    itens = []; pedidos = []; render();
+    if (unsubG) { unsubG(); unsubG = null; }
+    itens = []; pedidos = []; gastos = []; render();
     if (user) $("#pNovo").dataset.email = user.email;
     if (!user) {
       $("#login").hidden = false; $("#userBox").hidden = true;
@@ -642,6 +819,10 @@ async function backendFirebase(cfg){
       pedidos = snap.docs.map(d => ({id: d.id, ...d.data()}));
       render();
     }, e => { if (e.code !== "permission-denied") status("Erro ao carregar pedidos: " + e.code); });
+    unsubG = F.onSnapshot(gcol, snap => {
+      gastos = snap.docs.map(d => ({id: d.id, ...d.data()}));
+      render();
+    }, e => { if (e.code !== "permission-denied") status("Erro ao carregar gastos: " + e.code); });
   });
   return be;
 }
@@ -672,10 +853,11 @@ async function iniciar(){
     status(e && e.code === "revoked" ? "Acesso indisponível" : "Conexão perdida — recarregue a página mais tarde");
   });
   backend.ped.listen(lista => { pedidos = lista; render(); });
+  backend.gas.listen(lista => { gastos = lista; render(); });
 }
 
 function aplicarPermissao(){
-  ["#btnNovo","#btnImport","#pNovo"].forEach(s => $(s).hidden = !podeEscrever);
+  ["#btnNovo","#btnImport","#pNovo","#gNovo"].forEach(s => $(s).hidden = !podeEscrever);
   atualizarFoto();
   render();
 }
@@ -688,14 +870,16 @@ const catsDaAba = () => aba === "geral" ? CATEGORIAS : AREAS[aba].cats;
 
 function lerHash(){
   const h = location.hash.slice(1);
-  const novo = h === "pedidos" ? "pedidos" : (Object.keys(AREAS).find(k => AREAS[k].hash === h) || "geral");
-  if (novo !== aba) { aba = novo; filtroCat = "Todas"; }
+  const novo = (h === "pedidos" || h === "gastos") ? h : (Object.keys(AREAS).find(k => AREAS[k].hash === h) || "geral");
+  if (novo !== aba) { aba = novo; filtroCat = "Todas"; document.querySelectorAll(".backdrop.open").forEach(b => b.classList.remove("open")); }
   document.querySelectorAll("#abas a").forEach(a => a.classList.toggle("on", a.dataset.aba === aba));
-  $("#secEstoque").hidden = aba === "pedidos";
+  $("#secEstoque").hidden = aba === "pedidos" || aba === "gastos";
   $("#secPedidos").hidden = aba !== "pedidos";
-  $("#subtitulo").textContent = aba === "pedidos" ? "Pedidos · acompanhamento do que foi requisitado"
+  $("#secGastos").hidden = aba !== "gastos";
+  $("#subtitulo").textContent = aba === "gastos" ? "Gastos · quanto foi gasto em pedidos, fretes, serviços e usinagem"
+    : aba === "pedidos" ? "Pedidos · acompanhamento do que foi requisitado"
     : aba === "geral" ? "Visão geral · hidráulica, pneumática, mecânicos e componentes do dispositivo" : AREAS[aba].nome + " · " + AREAS[aba].sub;
-  document.title = "Estoque — " + (aba === "pedidos" ? "Pedidos" : aba === "geral" ? "Visão geral" : AREAS[aba].nome);
+  document.title = "Estoque — " + (aba === "gastos" ? "Gastos" : aba === "pedidos" ? "Pedidos" : aba === "geral" ? "Visão geral" : AREAS[aba].nome);
   render();
 }
 window.addEventListener("hashchange", lerHash);
@@ -718,11 +902,11 @@ function filtrados(){
 
 function render(){
   $("#cPed").textContent = pedidos.filter(pAberto).length;
-  if (aba === "pedidos") { $("#cGeral").textContent = itens.length;
+  if (aba === "pedidos" || aba === "gastos") { $("#cGeral").textContent = itens.length;
     $("#cHp").textContent = itens.filter(i => i.area === "hp").length;
     $("#cMec").textContent = itens.filter(i => i.area === "mec").length;
     $("#cDisp").textContent = itens.filter(i => i.area === "disp").length;
-    return renderPedidos(); }
+    return aba === "gastos" ? renderGastos() : renderPedidos(); }
   // chips
   const base = daAba();
   $("#cGeral").textContent = itens.length;
@@ -858,6 +1042,10 @@ $("#btnExcluir").addEventListener("click", () => {
   abrir("#mConf");
 });
 $("#confOk").addEventListener("click", async () => {
+  if ($("#confOk").dataset.alvo === "gasto") {
+    try { await backend.gas.del(gEditId); toast("Gasto excluído"); } catch(e){ toast("Não foi possível excluir."); }
+    fechar("#mConf"); fechar("#mGasto"); return;
+  }
   if ($("#confOk").dataset.alvo === "pedido") {
     try { await backend.ped.del(pEditId); toast("Pedido excluído"); } catch(e){ toast("Não foi possível excluir."); }
     fechar("#mConf"); fechar("#mPed"); return;
@@ -918,7 +1106,7 @@ $("#fImport").addEventListener("submit", async e => {
 // ---------- Pedidos ----------
 const STATUS = ["Requisitado","Aprovado","Pedido emitido","Em trânsito","Recebido","Cancelado"];
 const FECHADOS = ["Recebido","Cancelado"];
-const PCOLS = ["numero","dataPedido","descricao","idCompra","area","quantidade","unidade","solicitante","dispositivo","fornecedor","numeroPC","previsao","status","obs"];
+const PCOLS = ["numero","dataPedido","descricao","idCompra","area","quantidade","unidade","solicitante","dispositivo","fornecedor","numeroPC","previsao","status","valorUnitario","valorFrete","notaFiscal","obs"];
 const stCls = s => "st st-" + String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g,"-");
 const hoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 const dataBR = s => s ? s.split("-").reverse().join("/") : "";
@@ -965,7 +1153,7 @@ function renderPedidos(){
       <td data-l="Nº / Data"><div class="mono">${esc(p.numero)}</div><div class="s" style="color:var(--muted);font-size:12px">${dataBR(p.dataPedido)}</div></td>
       <td class="desc"><div class="t">${esc(p.descricao)}</div><div class="s">${[p.idCompra, ROTULO[p.area], p.dispositivo && ("Disp.: "+p.dispositivo)].filter(Boolean).map(esc).join(" · ")}</div>
         ${item?`<div class="s">Em estoque: ${fmt(num(item.quantidade))} ${esc(item.unidade||"un")}</div>`:""}</td>
-      <td data-l="Quantidade"><b>${fmt(num(p.quantidade))}</b> <span style="color:var(--muted)">${esc(p.unidade||"un")}</span></td>
+      <td data-l="Quantidade"><b>${fmt(num(p.quantidade))}</b> <span style="color:var(--muted)">${esc(p.unidade||"un")}</span>${valorPedido(p)>0?`<div class="s" style="color:var(--muted);font-size:12px">${moeda(valorPedido(p))}</div>`:""}</td>
       <td data-l="Solicitante" class="${p.solicitante?"":"vazio"}">${esc(p.solicitante)}</td>
       <td data-l="Fornecedor / PC" class="${p.fornecedor||p.numeroPC?"":"vazio"}">${esc(p.fornecedor)}${p.numeroPC?`<div class="s mono" style="color:var(--muted);font-size:12px">PC ${esc(p.numeroPC)}</div>`:""}</td>
       <td data-l="Previsão" class="${atr?"atras":""} ${p.previsao||p.dataRecebimento?"":"vazio"}">${p.status==="Recebido" && p.dataRecebimento ? `<span style="color:var(--ok)">Recebido ${dataBR(p.dataRecebimento)}</span>` : (dataBR(p.previsao) || "—")}${atr?"<div style='font-size:11px'>Atrasado</div>":""}</td>
@@ -1021,6 +1209,8 @@ function abrirRecebimento(id, base){
   const item = base.itemId && itens.find(i => i.id === base.itemId);
   $("#recTxt").innerHTML = `<b>${esc(base.numero)}</b> — ${esc(base.descricao)}`;
   $("#recQtd").value = num(base.quantidade);
+  $("#recValor").value = num(base.valorUnitario) || (item && num(item.ultimoValor)) || "";
+  $("#recNF").value = base.notaFiscal || "";
   $("#recComItem").hidden = false;
   if (item) {
     $("#recOk").textContent = "Dar entrada no estoque";
@@ -1037,10 +1227,12 @@ async function concluirRecebimento(darEntrada){
   const anterior = (pedidos.find(x => x.id === id) || {}).status;
   const q = num($("#recQtd").value);
   const item = base.itemId && itens.find(i => i.id === base.itemId);
-  const d = comHistorico({...base, status: "Recebido", dataRecebimento: hoje(), quantidadeRecebida: q, entradaRegistrada: !!(darEntrada && item), atualizadoEm: new Date().toISOString()}, anterior);
+  const vu = num($("#recValor").value);
+  const d = comHistorico({...base, status: "Recebido", dataRecebimento: hoje(), quantidadeRecebida: q, valorUnitario: vu || num(base.valorUnitario),
+    notaFiscal: $("#recNF").value.trim() || base.notaFiscal || "", entradaRegistrada: !!(darEntrada && item), atualizadoEm: new Date().toISOString()}, anterior);
   if (darEntrada && item) {
     const {id:_, ...di} = item;
-    if (!(await gravar(item.id, {...di, quantidade: num(item.quantidade) + q, atualizadoEm: new Date().toISOString()}))) return;
+    if (!(await gravar(item.id, {...di, quantidade: num(item.quantidade) + q, ...(vu ? {ultimoValor: vu} : {}), atualizadoEm: new Date().toISOString()}))) return;
   }
   if (!(await gravarPedido(id, d))) return;
   fechar("#mRec"); fechar("#mPed"); recCtx = null;
@@ -1063,12 +1255,18 @@ function opcoesItens(){
     .map(i => `<option value="${esc(i.idCompra + " — " + i.descricao)}"></option>`).join("");
 }
 function itemDaRef(ref){ return itens.find(i => (i.idCompra + " — " + i.descricao) === ref); }
+function atualizarTotalPedido(){
+  $("#pTotalV").textContent = moeda(num(fP.quantidade.value) * num(fP.valorUnitario.value) + num(fP.valorFrete.value));
+}
+["quantidade","valorUnitario","valorFrete"].forEach(k => fP[k].addEventListener("input", atualizarTotalPedido));
 fP.itemRef.addEventListener("input", () => {
   const i = itemDaRef(fP.itemRef.value); if (!i) return;
   fP.descricao.value = i.descricao || ""; fP.idCompra.value = i.idCompra || "";
   fP.area.value = i.area || "hp"; fP.unidade.value = i.unidade || "un";
   if (!fP.fornecedor.value) fP.fornecedor.value = i.fornecedor || "";
   if (!fP.dispositivo.value) fP.dispositivo.value = i.dispositivo || "";
+  if (!num(fP.valorUnitario.value) && num(i.ultimoValor)) fP.valorUnitario.value = num(i.ultimoValor);
+  atualizarTotalPedido();
 });
 
 function abrirPedido(id, itemId){
@@ -1098,6 +1296,7 @@ function abrirPedido(id, itemId){
       fP.quantidade.value = falta > 0 ? falta : 1;
     }
   }
+  atualizarTotalPedido();
   abrir("#mPed");
 }
 
@@ -1107,6 +1306,7 @@ fP.addEventListener("submit", async e => {
   const d = ant ? semId(ant) : {};
   PCOLS.forEach(k => d[k] = (fP[k].value ?? "").trim());
   d.quantidade = num(d.quantidade);
+  d.valorUnitario = num(d.valorUnitario); d.valorFrete = num(d.valorFrete);
   d.numero = d.numero || proximoNumero();
   const it = itemDaRef(fP.itemRef.value);
   d.itemId = it ? it.id : (fP.itemRef.value.trim() ? (ant && ant.itemId) || "" : "");
@@ -1134,6 +1334,215 @@ $("#pCsv").addEventListener("click", async () => {
   const cols = ["numero","dataPedido","descricao","idCompra","area","quantidade","unidade","solicitante","dispositivo","fornecedor","numeroPC","previsao","status","dataRecebimento","obs"];
   const linhas = [cols.join(";"), ...pFiltrados().map(p => cols.map(k => csvCel(k==="quantidade" ? String(num(p[k])).replace(".",",") : k==="area" ? ROTULO[p.area]||"" : p[k])).join(";"))];
   try { await navigator.clipboard.writeText(linhas.join("\n")); toast(`${linhas.length-1} pedidos copiados — cole no Excel`); }
+  catch(e){ toast("Não foi possível copiar."); }
+});
+
+// ---------- Gastos ----------
+const moeda = v => Number(v||0).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const moedaCurta = v => {
+  const n = Number(v||0);
+  if (n >= 1e6) return "R$ " + (n/1e6).toLocaleString("pt-BR",{maximumFractionDigits:1}) + " mi";
+  if (n >= 1e4) return "R$ " + (n/1e3).toLocaleString("pt-BR",{maximumFractionDigits:1}) + " mil";
+  return "R$ " + n.toLocaleString("pt-BR",{maximumFractionDigits:0});
+};
+const valorPedido = p => num(p.quantidadeRecebida && p.status === "Recebido" ? p.quantidadeRecebida : p.quantidade) * num(p.valorUnitario) + num(p.valorFrete);
+const SIT = {r:"Realizado", c:"Comprometido", p:"Previsto"};
+
+// Todos os lançamentos: pedidos com valor + gastos avulsos
+function lancamentos(){
+  const L = [];
+  pedidos.forEach(p => {
+    if (p.status === "Cancelado") return;
+    const v = valorPedido(p); if (v <= 0) return;
+    const sit = p.status === "Recebido" ? "r" : (p.status === "Pedido emitido" || p.status === "Em trânsito") ? "c" : "p";
+    L.push({origem:"pedido", id:p.id, data: (sit === "r" && p.dataRecebimento) || p.dataPedido || "", descricao:p.descricao,
+      ref: p.numero, area:p.area, fornecedor:p.fornecedor||"", notaFiscal:p.notaFiscal||"", numeroPC:p.numeroPC||"",
+      dispositivo:p.dispositivo||"", tipo:"Pedido de peças", sit, valor:v,
+      detalhe: `${fmt(num(p.status==="Recebido" && p.quantidadeRecebida ? p.quantidadeRecebida : p.quantidade))} ${p.unidade||"un"} × ${moeda(p.valorUnitario)}${num(p.valorFrete)?" + frete "+moeda(p.valorFrete):""}`});
+  });
+  gastos.forEach(g => L.push({origem:"avulso", id:g.id, data:g.data||"", descricao:g.descricao, ref:g.tipo, area:g.area,
+    fornecedor:g.fornecedor||"", notaFiscal:g.notaFiscal||"", numeroPC:g.numeroPC||"", dispositivo:g.dispositivo||"",
+    tipo:g.tipo||"Outros", sit:"r", valor:num(g.valor), detalhe:g.tipo||""}));
+  return L;
+}
+function intervalo(){
+  const per = $("#gPeriodo").value, d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  const ymd = (yy, mm, dd) => new Date(Date.UTC(yy, mm, dd)).toISOString().slice(0,10);
+  switch (per) {
+    case "mes":    return [ymd(y,m,1), ymd(y,m+1,0)];
+    case "mesant": return [ymd(y,m-1,1), ymd(y,m,0)];
+    case "3m":     return [ymd(y,m-2,1), ymd(y,m+1,0)];
+    case "ano":    return [ymd(y,0,1), ymd(y,11,31)];
+    case "12m":    return [ymd(y,m-11,1), ymd(y,m+1,0)];
+    default:       return ["0000-00-00", "9999-12-31"];
+  }
+}
+function gFiltrados(comSit){
+  const [ini, fim] = intervalo(), ar = $("#gArea").value, q = $("#gBusca").value.trim().toLowerCase();
+  return lancamentos().filter(l => {
+    if (ar && l.area !== ar) return false;
+    if (l.data && (l.data < ini || l.data > fim)) return false;
+    if (!l.data && $("#gPeriodo").value !== "tudo") return false;
+    if (comSit && gSit !== "Todos" && SIT[l.sit] !== gSit) return false;
+    if (!q) return true;
+    return [l.descricao,l.ref,l.fornecedor,l.notaFiscal,l.numeroPC,l.dispositivo,l.tipo].some(x => String(x||"").toLowerCase().includes(q));
+  });
+}
+const somar = (L, sit) => L.filter(l => !sit || l.sit === sit).reduce((s,l) => s + l.valor, 0);
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+
+function renderGastos(){
+  const L = gFiltrados(false);
+  const real = somar(L,"r");
+  $("#kgReal").textContent = moeda(real);
+  $("#kgComp").textContent = moeda(somar(L,"c"));
+  $("#kgPrev").textContent = moeda(somar(L,"p"));
+  // média mensal: meses do período até hoje
+  const [ini] = intervalo(), hj = hoje();
+  let nMeses = 1;
+  const datasR = L.filter(l => l.sit === "r" && l.data).map(l => l.data).sort();
+  const inicio = ini === "0000-00-00" ? (datasR[0] || hj) : ini;
+  const fimRef = $("#gPeriodo").value === "mesant" ? intervalo()[1] : hj;
+  nMeses = Math.max(1, (+fimRef.slice(0,4) - +inicio.slice(0,4))*12 + (+fimRef.slice(5,7) - +inicio.slice(5,7)) + 1);
+  $("#kgMedia").textContent = moeda(real / nMeses);
+  $("#kgMediaD").textContent = `${nMeses} ${nMeses === 1 ? "mês" : "meses"} no período`;
+
+  renderMeses();
+  renderHBars("#gPorArea", agrupar(L.filter(l=>l.sit==="r"), l => ROTULO[l.area] ? AREAS[l.area].nome : "Sem área"));
+  renderHBars("#gPorForn", agrupar(L.filter(l=>l.sit==="r"), l => l.fornecedor || "Sem fornecedor"), 6);
+  renderHBars("#gPorDisp", agrupar(L.filter(l=>l.sit==="r"), l => l.dispositivo || "Não informado"), 6);
+
+  // lista
+  const cont = s => s === "Todos" ? L.length : L.filter(l => SIT[l.sit] === s).length;
+  $("#gChips").innerHTML = ["Todos","Realizado","Comprometido","Previsto"].map(s => `<button class="chip ${s===gSit?"on":""}" data-gs="${s}">${s} · ${cont(s)}</button>`).join("");
+  const lista = gFiltrados(true).sort((a,b) => String(b.data).localeCompare(String(a.data)));
+  $("#gEmpty").hidden = lista.length > 0;
+  $("#gTbody").innerHTML = lista.map(l => `<tr>
+      <td data-l="Data">${dataBR(l.data) || "—"}</td>
+      <td class="desc"><div class="t">${esc(l.descricao)}</div><div class="s">${l.origem === "pedido" ? "Pedido "+esc(l.ref) : "Avulso · "+esc(l.ref)}${l.detalhe && l.origem==="pedido" ? " · "+esc(l.detalhe) : ""}${l.dispositivo ? " · Disp.: "+esc(l.dispositivo) : ""}</div></td>
+      <td data-l="Área">${esc(ROTULO[l.area] || "—")}</td>
+      <td data-l="Fornecedor / NF" class="${l.fornecedor||l.notaFiscal?"":"vazio"}">${esc(l.fornecedor)}${l.notaFiscal?`<div class="s mono" style="color:var(--muted);font-size:12px">NF ${esc(l.notaFiscal)}</div>`:""}</td>
+      <td data-l="Situação"><span class="sit sit-${l.sit}">${SIT[l.sit]}</span></td>
+      <td data-l="Valor" class="vcell">${moeda(l.valor)}</td>
+      <td class="actions">${podeEscrever?`<button data-gabre="${l.origem}:${esc(l.id)}">${l.origem==="pedido"?"Ver pedido":"Editar"}</button>`:""}</td>
+    </tr>`).join("");
+  const tot = lista.reduce((s,l)=>s+l.valor,0);
+  $("#gTotal").innerHTML = lista.length ? `Total da lista (${lista.length} ${lista.length===1?"lançamento":"lançamentos"}):<b>${moeda(tot)}</b>` : "";
+}
+
+function agrupar(L, chave){
+  const m = new Map();
+  L.forEach(l => { const k = chave(l); m.set(k, (m.get(k)||0) + l.valor); });
+  return [...m.entries()].sort((a,b) => b[1]-a[1]);
+}
+function renderHBars(sel, pares, max){
+  const el = $(sel);
+  if (!pares.length) { el.innerHTML = `<div class="hvazio">Nenhum gasto realizado no período.</div>`; return; }
+  let lista = pares;
+  if (max && pares.length > max) {
+    const resto = pares.slice(max-1).reduce((s,p)=>s+p[1],0);
+    lista = [...pares.slice(0,max-1), [`Outros (${pares.length-max+1})`, resto]];
+  }
+  const tot = pares.reduce((s,p)=>s+p[1],0), maior = Math.max(...lista.map(p=>p[1]));
+  el.innerHTML = lista.map(([k,v]) => `<div class="hb" data-tip="${esc(k)}|${moeda(v)}|${(v/tot*100).toLocaleString("pt-BR",{maximumFractionDigits:1})}% do realizado">
+      <span class="n">${esc(k)}</span><span class="v">${moedaCurta(v)}<span class="pct">${Math.round(v/tot*100)}%</span></span>
+      <div class="trilho"><div class="fill" style="width:${maior? v/maior*100 : 0}%"></div></div>
+    </div>`).join("");
+}
+function renderMeses(){
+  const ar = $("#gArea").value;
+  const d = new Date(); const meses = [];
+  for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth()-i, 1); meses.push({y:x.getFullYear(), m:x.getMonth(), v:0}); }
+  lancamentos().forEach(l => {
+    if (l.sit !== "r" || !l.data || (ar && l.area !== ar)) return;
+    const k = meses.find(x => +l.data.slice(0,4) === x.y && +l.data.slice(5,7)-1 === x.m);
+    if (k) k.v += l.valor;
+  });
+  const max = Math.max(...meses.map(x=>x.v));
+  // escala "redonda" com 3 linhas de grade
+  const passo = max > 0 ? (() => { const r = max/3, p = Math.pow(10, Math.floor(Math.log10(r))); return [1,2,2.5,5,10].map(f=>f*p).find(f=>f>=r); })() : 1;
+  const topo = passo*3;
+  const iMax = max > 0 ? meses.findIndex(x => x.v === max) : -1;
+  let html = "";
+  [1,2,3].forEach(i => { const pc = i/3*100; html += `<div class="grid-l" style="bottom:${pc}%"></div><div class="grid-t" style="bottom:${pc}%;transform:translateY(50%)">${moedaCurta(passo*i)}</div>`; });
+  html += meses.map((x,i) => {
+    const dest = i === iMax || i === meses.length-1;
+    return `<div class="col ${x.v?"":"zero"} ${dest?"destaque":""}" data-tip="${MESES[x.m]}/${x.y}|${moeda(x.v)}|realizado no mês">
+      ${x.v && dest ? `<span class="val">${moedaCurta(x.v)}</span>` : ""}
+      <div class="bar" style="height:${x.v/topo*100}%"></div>
+      <span class="mlab ${(meses.length-1-i)%2?"alt":""}">${MESES[x.m]}<span class="ano">${x.m===0||i===0?"/"+String(x.y).slice(2):""}</span></span>
+    </div>`;
+  }).join("");
+  const el = $("#gMeses"); el.innerHTML = html;
+  el.parentElement.classList.add("cols-wrap");
+  el.setAttribute("aria-label", "Gasto realizado por mês: " + meses.map(x => `${MESES[x.m]} ${moeda(x.v)}`).join("; "));
+  el.setAttribute("role", "img");
+}
+
+// tooltip dos gráficos (mouse e toque)
+(function(){
+  const tip = $("#gTip");
+  const mostrar = (el, x, y) => {
+    const [a,b,c] = el.dataset.tip.split("|");
+    tip.innerHTML = `${a}<br><b>${b}</b>${c?`<br><span style="opacity:.75">${c}</span>`:""}`;
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x - w/2)) + "px";
+    tip.style.top = Math.max(8, y - h - 14) + "px";
+  };
+  document.addEventListener("pointermove", e => {
+    const el = e.target.closest && e.target.closest("#secGastos [data-tip]");
+    if (el) mostrar(el, e.clientX, e.clientY); else tip.hidden = true;
+  });
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest && e.target.closest("#secGastos [data-tip]");
+    if (el) mostrar(el, e.clientX, e.clientY); else tip.hidden = true;
+  });
+  window.addEventListener("scroll", () => tip.hidden = true, {passive:true});
+})();
+
+["#gPeriodo","#gArea"].forEach(s => $(s).addEventListener("change", render));
+$("#gBusca").addEventListener("input", render);
+$("#gChips").addEventListener("click", e => { const b = e.target.closest("[data-gs]"); if (b){ gSit = b.dataset.gs; render(); } });
+$("#gTbody").addEventListener("click", e => {
+  const b = e.target.closest("[data-gabre]"); if (!b) return;
+  const [o, id] = b.dataset.gabre.split(":");
+  if (o === "pedido") abrirPedido(id); else abrirGasto(id);
+});
+
+// lançamento avulso
+const fG = $("#fGasto");
+const GCOLS = ["data","tipo","descricao","valor","area","fornecedor","notaFiscal","dispositivo","numeroPC","obs"];
+function abrirGasto(id){
+  gEditId = id || null; fG.reset();
+  const g = id ? gastos.find(x => x.id === id) : null;
+  $("#gTitulo").textContent = g ? "Editar gasto" : "Lançar gasto";
+  $("#gExcluir").hidden = !g;
+  if (g) GCOLS.forEach(k => { if (fG[k]) fG[k].value = g[k] ?? ""; });
+  else { fG.data.value = hoje(); if ($("#gArea").value) fG.area.value = $("#gArea").value; }
+  abrir("#mGasto");
+}
+$("#gNovo").addEventListener("click", () => abrirGasto(null));
+fG.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = {}; GCOLS.forEach(k => d[k] = (fG[k].value ?? "").trim());
+  d.valor = num(d.valor); d.atualizadoEm = new Date().toISOString();
+  const id = gEditId || backend.gas.novoId();
+  try { await backend.gas.set(id, d); fechar("#mGasto"); toast(gEditId ? "Gasto atualizado" : "Gasto lançado"); }
+  catch(err){ toast(err && err.code === "permission-denied" ? "Você não tem permissão para lançar gastos." : "Não foi possível salvar. Tente novamente."); }
+});
+$("#gExcluir").addEventListener("click", () => {
+  const g = gastos.find(x => x.id === gEditId); if (!g) return;
+  $("#confTxt").textContent = "Excluir gasto?";
+  $("#confSub").textContent = `${g.descricao} — ${moeda(g.valor)}`;
+  $("#confOk").dataset.alvo = "gasto";
+  abrir("#mConf");
+});
+$("#gCsv").addEventListener("click", async () => {
+  const cols = ["data","descricao","origem","ref","area","fornecedor","notaFiscal","numeroPC","dispositivo","situacao","valor"];
+  const L = gFiltrados(true).sort((a,b) => String(a.data).localeCompare(String(b.data)));
+  const linhas = [cols.join(";"), ...L.map(l => [dataBR(l.data), l.descricao, l.origem==="pedido"?"Pedido":"Avulso", l.ref, ROTULO[l.area]||"", l.fornecedor, l.notaFiscal, l.numeroPC, l.dispositivo, SIT[l.sit], l.valor.toFixed(2).replace(".",",")].map(csvCel).join(";"))];
+  try { await navigator.clipboard.writeText(linhas.join("\n")); toast(`${L.length} lançamentos copiados — cole no Excel`); }
   catch(e){ toast("Não foi possível copiar."); }
 });
 
