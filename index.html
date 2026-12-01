@@ -295,7 +295,7 @@
     <div class="kpi"><div class="l">Recebidos nos últimos 30 dias</div><div class="v" id="kpRec">0</div></div>
   </section>
   <div class="toolbar">
-    <input id="pBusca" type="search" placeholder="Buscar por nº, item, ID de compra, solicitante, fornecedor, pedido de compra…">
+    <input id="pBusca" type="search" placeholder="Buscar por nº, item, ID de compra, solicitante, fornecedor, nº do pedido, requisição…">
     <select id="pArea" aria-label="Área">
       <option value="">Todas as áreas</option>
       <option value="hp">Hidráulica e Pneumática</option>
@@ -314,7 +314,7 @@
           <th class="nosort">Item</th>
           <th class="nosort">Qtd.</th>
           <th class="nosort">Solicitante</th>
-          <th class="nosort">Fornecedor / PC</th>
+          <th class="nosort">Fornecedor / Requisição</th>
           <th class="nosort">Previsão</th>
           <th class="nosort">Status</th>
           <th class="nosort"></th>
@@ -382,7 +382,7 @@
           <th class="nosort">Data</th>
           <th class="nosort">Descrição</th>
           <th class="nosort">Área</th>
-          <th class="nosort">Fornecedor / NF</th>
+          <th class="nosort">Fornecedor / Documento</th>
           <th class="nosort">Situação</th>
           <th class="nosort" style="text-align:right">Valor</th>
           <th class="nosort"></th>
@@ -476,7 +476,7 @@
   <form class="modal" id="fPed">
     <h2 id="pTitulo">Novo pedido</h2>
     <div class="grid">
-      <label>Nº da requisição<input name="numero" placeholder="gerado automaticamente"></label>
+      <label>Nº de controle (app)<input name="numero" placeholder="gerado automaticamente"></label>
       <label>Data do pedido<input name="dataPedido" type="date"></label>
       <label class="full">Item do estoque (opcional)
         <input name="itemRef" list="dlItens" placeholder="Digite para buscar por ID de compra ou descrição">
@@ -496,12 +496,12 @@
       <label>Solicitante<input name="solicitante" placeholder="Quem pediu"></label>
       <label>Dispositivo / destino<input name="dispositivo" placeholder="Onde será usado"></label>
       <label>Fornecedor<input name="fornecedor"></label>
-      <label>Nº do pedido de compra (PC)<input name="numeroPC" placeholder="ex.: 4500123456"></label>
+      <label>Nº da Requisição<input name="numeroPC" placeholder="ex.: 0010234567"></label>
       <label>Previsão de entrega<input name="previsao" type="date"></label>
       <label>Status<select name="status"></select></label>
       <label>Valor unitário (R$)<input name="valorUnitario" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></label>
       <label>Frete / outros custos (R$)<input name="valorFrete" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></label>
-      <label>Nota fiscal<input name="notaFiscal" placeholder="nº da NF"></label>
+      <label>Número do Pedido<input name="notaFiscal" placeholder="ex.: 4500123456"></label>
       <div class="ptotal"><span>Valor total do pedido</span><b id="pTotalV">R$ 0,00</b></div>
       <label class="full">Observações<textarea name="obs" rows="2"></textarea></label>
     </div>
@@ -524,7 +524,7 @@
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <label style="max-width:180px">Quantidade recebida<input type="number" step="any" min="0" id="recQtd"></label>
         <label style="max-width:180px">Valor unitário (R$)<input type="number" step="0.01" min="0" id="recValor" inputmode="decimal"></label>
-        <label style="max-width:180px">Nota fiscal<input id="recNF"></label>
+        <label style="max-width:180px">Número do Pedido<input id="recNF"></label>
       </div>
       <p class="note" id="recSaldo"></p>
     </div>
@@ -1155,7 +1155,7 @@ function renderPedidos(){
         ${item?`<div class="s">Em estoque: ${fmt(num(item.quantidade))} ${esc(item.unidade||"un")}</div>`:""}</td>
       <td data-l="Quantidade"><b>${fmt(num(p.quantidade))}</b> <span style="color:var(--muted)">${esc(p.unidade||"un")}</span>${valorPedido(p)>0?`<div class="s" style="color:var(--muted);font-size:12px">${moeda(valorPedido(p))}</div>`:""}</td>
       <td data-l="Solicitante" class="${p.solicitante?"":"vazio"}">${esc(p.solicitante)}</td>
-      <td data-l="Fornecedor / PC" class="${p.fornecedor||p.numeroPC?"":"vazio"}">${esc(p.fornecedor)}${p.numeroPC?`<div class="s mono" style="color:var(--muted);font-size:12px">PC ${esc(p.numeroPC)}</div>`:""}</td>
+      <td data-l="Fornecedor / Requisição" class="${p.fornecedor||p.numeroPC||p.notaFiscal?"":"vazio"}">${esc(p.fornecedor)}${p.numeroPC?`<div class="s mono" style="color:var(--muted);font-size:12px">Req. ${esc(p.numeroPC)}</div>`:""}${p.notaFiscal?`<div class="s mono" style="color:var(--muted);font-size:12px">Ped. ${esc(p.notaFiscal)}</div>`:""}</td>
       <td data-l="Previsão" class="${atr?"atras":""} ${p.previsao||p.dataRecebimento?"":"vazio"}">${p.status==="Recebido" && p.dataRecebimento ? `<span style="color:var(--ok)">Recebido ${dataBR(p.dataRecebimento)}</span>` : (dataBR(p.previsao) || "—")}${atr?"<div style='font-size:11px'>Atrasado</div>":""}</td>
       <td data-l="Status">${podeEscrever
         ? `<select class="${stCls(p.status)}" data-pst="${esc(p.id)}" aria-label="Status">${STATUS.map(s => `<option ${s===p.status?"selected":""}>${esc(s)}</option>`).join("")}</select>`
@@ -1419,9 +1419,9 @@ function renderGastos(){
   $("#gEmpty").hidden = lista.length > 0;
   $("#gTbody").innerHTML = lista.map(l => `<tr>
       <td data-l="Data">${dataBR(l.data) || "—"}</td>
-      <td class="desc"><div class="t">${esc(l.descricao)}</div><div class="s">${l.origem === "pedido" ? "Pedido "+esc(l.ref) : "Avulso · "+esc(l.ref)}${l.detalhe && l.origem==="pedido" ? " · "+esc(l.detalhe) : ""}${l.dispositivo ? " · Disp.: "+esc(l.dispositivo) : ""}</div></td>
+      <td class="desc"><div class="t">${esc(l.descricao)}</div><div class="s">${l.origem === "pedido" ? esc(l.ref) + (l.notaFiscal ? " · Pedido " + esc(l.notaFiscal) : "") : "Avulso · "+esc(l.ref)}${l.detalhe && l.origem==="pedido" ? " · "+esc(l.detalhe) : ""}${l.dispositivo ? " · Disp.: "+esc(l.dispositivo) : ""}</div></td>
       <td data-l="Área">${esc(ROTULO[l.area] || "—")}</td>
-      <td data-l="Fornecedor / NF" class="${l.fornecedor||l.notaFiscal?"":"vazio"}">${esc(l.fornecedor)}${l.notaFiscal?`<div class="s mono" style="color:var(--muted);font-size:12px">NF ${esc(l.notaFiscal)}</div>`:""}</td>
+      <td data-l="Fornecedor / Documento" class="${l.fornecedor||l.notaFiscal?"":"vazio"}">${esc(l.fornecedor)}${l.notaFiscal?`<div class="s mono" style="color:var(--muted);font-size:12px">${l.origem==="pedido"?"Ped.":"NF"} ${esc(l.notaFiscal)}</div>`:""}</td>
       <td data-l="Situação"><span class="sit sit-${l.sit}">${SIT[l.sit]}</span></td>
       <td data-l="Valor" class="vcell">${moeda(l.valor)}</td>
       <td class="actions">${podeEscrever?`<button data-gabre="${l.origem}:${esc(l.id)}">${l.origem==="pedido"?"Ver pedido":"Editar"}</button>`:""}</td>
